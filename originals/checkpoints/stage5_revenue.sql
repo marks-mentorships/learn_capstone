@@ -1,0 +1,11 @@
+-- Checkpoint 5: one revenue number
+--
+-- 1. Build and test everything, from stack/transform:   uv run dbt build
+-- 2. Marketing counts paid bookings. Sales counts paid and pending bookings. Both call it revenue.
+--    Write one query on analytics.fct_bookings that returns one row with three columns:
+--      marketing   the sum of amount for the status paid
+--      sales       the sum of amount for the statuses paid and pending
+--      agreed      the sum of the revenue column
+--
+-- Run your query, from the stack folder:   uv run python tools/query.py checkpoints/stage5_revenue.sql
+

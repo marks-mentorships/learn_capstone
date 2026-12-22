@@ -1,0 +1,12 @@
+# Checkpoint 7: your DAG runs your pipeline
+#
+# The check reads your own dags/homestay_daily.py, fills in {{ ds }} for 2020-01-09, and runs the
+# three commands of your DAG in order, with your own files, in a temporary warehouse.
+#
+# Answer these questions about homestay_daily too. Replace each null.
+
+run_starts_at_2020_01_11_0100:   # the scheduled run that starts on 11 January 2020 at 01:00 UTC
+  data_interval_start: null      # "YYYY-MM-DDTHH:MM"
+  ds: null                       # "YYYY-MM-DD", the day it loads
+tasks_that_run_if_load_fails_every_try: null   # a list, such as [ingest]
+load_attempts: null              # how many times Airflow tries load before it gives up

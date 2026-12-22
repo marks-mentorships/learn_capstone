@@ -1,0 +1,25 @@
+# Exercise: Run the tests on every push
+#
+# GitHub reads workflows only from .github/workflows at the top of a repo. Inside the course folder
+# this file does nothing. It starts to work in the next exercise, when stack becomes its own repo.
+#
+# Your task: finish the workflow.
+# 1. on: a push to main, and every pull_request.
+# 2. steps of the job `test`, in this order. The first one is done.
+#      actions/checkout@v7
+#      astral-sh/setup-uv@v10.4.2      (uses:, like the first)
+#      uv venv --python 3.12           (run:, like the ones below it)
+#      uv pip install -r requirements.txt
+#      uv run ruff check .
+#      uv run pytest
+
+name: CI
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7

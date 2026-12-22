@@ -1,0 +1,24 @@
+# Exercise: Connect dbt to the warehouse
+#
+# dbt reads this file to know which database to build in. The profile name, homestay, must match
+# `profile:` in dbt_project.yml.
+#
+# Your task: fill in the dev output.
+# 1. type: duckdb
+# 2. path: the environment variable HOMESTAY_DB, or '../warehouse/homestay.duckdb' when it is not
+#    set. dbt reads environment variables with "{{ env_var('NAME', 'default') }}", in quotes.
+#    The default is relative to the folder you run dbt in, which is stack/transform.
+# 3. schema: analytics
+# 4. threads: 1
+#
+# Try it:   cd transform   then   uv run dbt debug
+# You should see:   All checks passed!
+
+homestay:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ":memory:"   # TODO
+      schema: main       # TODO
+      threads: 1

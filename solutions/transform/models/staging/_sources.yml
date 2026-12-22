@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: listings
+      - name: users
+      - name: city_sheet
+      - name: bookings

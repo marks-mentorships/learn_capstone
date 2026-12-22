@@ -1,0 +1,30 @@
+# Exercise: Test the star schema
+#
+# A data test is a query that returns bad rows. dbt runs it after the build, and one bad row fails it.
+#
+# Your task: add these tests, under data_tests of each column.
+#   dim_listings   listing_id   unique, not_null
+#                  region       not_null            (a city is missing from the sheet)
+#   fct_bookings   booking_id   unique, not_null
+#                  listing_id   not_null, and relationships to dim_listings.listing_id
+#                  status       accepted_values: pending, paid, cancelled, refunded
+#
+# Tests with settings take them under `arguments:`
+#     - relationships:
+#         arguments:
+#           to: ref('dim_listings')
+#           field: listing_id
+#
+# Try it, from stack/transform:   uv run dbt test --select dim_listings fct_bookings
+
+version: 2
+
+models:
+  - name: dim_listings
+    columns:
+      - name: listing_id
+        data_tests: [unique]
+
+  - name: fct_bookings
+    columns:
+      - name: booking_id

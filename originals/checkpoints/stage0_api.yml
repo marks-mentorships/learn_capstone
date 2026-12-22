@@ -1,0 +1,18 @@
+# Exercise: Meet the booking API
+#
+# Start the API in its own terminal tab, from the stack folder, and leave it running:
+#     uv run python source_api/server.py
+#
+# In another tab, ask it which bookings changed on 4 January 2020:
+#     curl "http://127.0.0.1:8765/health"
+#     curl "http://127.0.0.1:8765/v1/bookings?updated_from=2020-01-04&updated_to=2020-01-05&page=1"
+#
+# Replace each null with what you see. Booking 44 is in the answer, but not on page 1.
+
+health: null          # the value of "status" from /health
+rows_changed: null    # "total": how many bookings changed that day
+pages: null           # "total_pages"
+booking_44:
+  user_id: null
+  listing_id: null
+  status: null        # its status at the end of that day

@@ -1,0 +1,121 @@
+listing_id,listing_name,city,nightly_price,listed_on
+1,Lake Studio 1,Da Nang,104.00,2019-11-03
+2,Rooftop Studio 2,Hanoi,112.00,2019-11-03
+3,Old Quarter Loft 3,Da Nang,82.00,2019-11-13
+4,Old Quarter Loft 4,Da Nang,52.00,2019-11-09
+5,Garden House 5,Saigon,60.00,2019-10-15
+6,River Studio 6,Saigon,100.00,2019-10-09
+7,Rooftop House 7,Hoi An,78.00,2019-12-18
+8,Rooftop Studio 8,Da Nang,74.00,2019-10-23
+9,Garden Loft 9,Da Nang,52.00,2019-12-09
+10,River House 10,Saigon,100.00,2019-11-05
+11,Garden Studio 11,Saigon,110.00,2019-10-11
+12,Old Quarter Loft 12,Hoi An,62.00,2019-10-03
+13,River Loft 13,Hanoi,92.00,2019-12-21
+14,Lantern Loft 14,Hanoi,72.00,2019-10-06
+15,Lantern House 15,Saigon,44.00,2019-11-10
+16,Lake House 16,Saigon,120.00,2019-10-06
+17,Garden Room 17,Da Nang,52.00,2019-10-04
+18,River Room 18,Saigon,82.00,2019-11-05
+19,Old Quarter House 19,Hanoi,122.00,2019-12-03
+20,Old Quarter Studio 20,Saigon,122.00,2019-11-01
+21,Lake House 21,Saigon,58.00,2019-10-01
+22,Garden Room 22,Hoi An,66.00,2019-12-04
+23,Garden Loft 23,Hanoi,78.00,2019-11-27
+24,Old Quarter House 24,Hanoi,118.00,2019-11-05
+25,Old Quarter Studio 25,Saigon,94.00,2019-10-22
+26,Garden Loft 26,Da Nang,66.00,2019-11-15
+27,River Loft 27,Hanoi,80.00,2019-11-23
+28,Rooftop Loft 28,Hoi An,106.00,2019-11-16
+29,River Room 29,Hoi An,78.00,2019-12-07
+30,Old Quarter House 30,Saigon,104.00,2019-12-25
+31,Garden Studio 31,Hanoi,48.00,2019-11-08
+32,River Loft 32,Hanoi,82.00,2019-10-09
+33,Rooftop Loft 33,Hanoi,56.00,2019-10-08
+34,Rooftop Studio 34,Hanoi,46.00,2019-10-25
+35,Lantern House 35,Hanoi,84.00,2019-12-23
+36,Lantern Studio 36,Hanoi,100.00,2019-11-01
+37,Rooftop Room 37,Hanoi,80.00,2019-10-21
+38,Garden Studio 38,Hanoi,44.00,2019-11-06
+39,Lake Loft 39,Saigon,50.00,2019-12-03
+40,Old Quarter Loft 40,Hoi An,58.00,2019-10-15
+41,Old Quarter Room 41,Saigon,72.00,2019-12-01
+42,Old Quarter Room 42,Da Nang,50.00,2019-10-01
+43,Rooftop Studio 43,Da Nang,106.00,2019-10-18
+44,Old Quarter Loft 44,Hoi An,72.00,2019-12-18
+45,River Room 45,Da Nang,48.00,2019-10-13
+46,Lake Room 46,Saigon,58.00,2019-12-25
+47,Garden Loft 47,Hanoi,114.00,2019-12-02
+48,River Loft 48,Saigon,118.00,2019-12-22
+49,Garden Room 49,Hanoi,112.00,2019-11-04
+50,Lantern House 50,Hanoi,70.00,2019-10-09
+51,Old Quarter Studio 51,Hanoi,72.00,2019-12-11
+52,Lake Loft 52,Da Nang,114.00,2019-10-11
+53,Garden Loft 53,Saigon,44.00,2019-12-23
+54,River Loft 54,Saigon,60.00,2019-10-13
+55,Garden House 55,Saigon,68.00,2019-12-11
+56,River Studio 56,Saigon,96.00,2019-11-02
+57,River Studio 57,Hanoi,102.00,2019-12-18
+58,Rooftop Studio 58,Da Nang,118.00,2019-11-06
+59,Lake Loft 59,Hanoi,106.00,2019-12-20
+60,Lantern Room 60,Saigon,78.00,2019-11-08
+61,Lantern Studio 61,Hoi An,116.00,2019-12-17
+62,Garden Loft 62,Saigon,44.00,2019-12-03
+63,Garden Loft 63,Da Nang,82.00,2019-10-17
+64,Lantern House 64,Hanoi,84.00,2019-10-09
+65,Lake Room 65,Hanoi,112.00,2019-10-14
+66,River House 66,Hanoi,120.00,2019-10-23
+67,Rooftop House 67,Hanoi,106.00,2019-11-19
+68,Old Quarter House 68,Hanoi,94.00,2019-11-21
+69,Rooftop Loft 69,Hoi An,90.00,2019-12-02
+70,Old Quarter Studio 70,Hanoi,52.00,2019-10-25
+71,Lake Studio 71,Saigon,110.00,2019-10-25
+72,River Loft 72,Saigon,88.00,2019-12-06
+73,Lake House 73,Da Nang,76.00,2019-11-24
+74,Lantern Loft 74,Saigon,48.00,2019-11-18
+75,Lake Room 75,Hanoi,84.00,2019-11-21
+76,Lantern Studio 76,Hanoi,44.00,2019-10-04
+77,Lantern Loft 77,Hoi An,76.00,2019-10-10
+78,Lake Room 78,Hanoi,66.00,2019-11-14
+79,River Studio 79,Hanoi,98.00,2019-12-03
+80,Old Quarter Room 80,Hanoi,96.00,2019-10-04
+81,Lantern Loft 81,Da Nang,92.00,2019-11-25
+82,Rooftop House 82,Da Nang,68.00,2019-11-23
+83,Old Quarter Loft 83,Hanoi,46.00,2019-10-11
+84,Lantern Loft 84,Da Nang,80.00,2019-12-13
+85,Lake House 85,Hoi An,120.00,2019-11-10
+86,Lake Loft 86,Da Nang,56.00,2019-11-27
+87,Garden Loft 87,Saigon,58.00,2019-12-10
+88,Lake Room 88,Hanoi,62.00,2019-12-03
+89,Lake Room 89,Hanoi,48.00,2019-10-05
+90,Garden Studio 90,Hanoi,44.00,2019-11-11
+91,Lake House 91,Saigon,108.00,2019-12-01
+92,Lantern House 92,Hanoi,98.00,2019-10-02
+93,Garden Room 93,Da Nang,102.00,2019-11-15
+94,Rooftop House 94,Da Nang,90.00,2019-11-05
+95,Lantern Room 95,Saigon,106.00,2019-10-02
+96,River House 96,Saigon,78.00,2019-12-12
+97,River Studio 97,Hoi An,100.00,2019-12-27
+98,Rooftop Studio 98,Da Nang,46.00,2019-11-05
+99,Old Quarter House 99,Da Nang,84.00,2019-10-11
+100,Old Quarter Room 100,Hanoi,70.00,2019-10-18
+101,Lantern Room 101,Da Nang,98.00,2019-11-19
+102,River Loft 102,Saigon,48.00,2019-11-05
+103,Lantern Room 103,Da Nang,100.00,2019-12-21
+104,Garden Room 104,Hanoi,114.00,2019-12-03
+105,Lantern House 105,Hanoi,70.00,2019-11-03
+106,Rooftop Room 106,Hanoi,76.00,2019-10-21
+107,River Room 107,Saigon,120.00,2019-12-21
+108,Old Quarter Studio 108,Hoi An,72.00,2019-10-05
+109,Old Quarter Loft 109,Hoi An,122.00,2019-10-06
+110,Lake Studio 110,Hanoi,82.00,2019-12-03
+111,Garden House 111,Hanoi,56.00,2019-12-27
+112,River Room 112,Hanoi,94.00,2019-10-24
+113,Old Quarter House 113,Saigon,122.00,2019-10-21
+114,Lantern House 114,Hanoi,50.00,2019-11-13
+115,Lantern Studio 115,Hanoi,68.00,2019-10-25
+116,Garden Studio 116,Hoi An,122.00,2019-10-24
+117,Old Quarter House 117,Da Nang,96.00,2019-10-23
+118,River Room 118,Saigon,122.00,2019-11-05
+119,Lake House 119,Saigon,48.00,2019-12-01
+120,Old Quarter Studio 120,Saigon,44.00,2019-11-24

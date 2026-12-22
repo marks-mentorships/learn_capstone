@@ -1,0 +1,11 @@
+# Checkpoint 8: the dashboard shows the agreed number
+#
+# 1. Start your dashboard, from the stack folder:   uv run streamlit run dashboard/app.py
+# 2. Choose Hanoi and read the page. Replace each null.
+#
+# The check opens your own dashboard on your own warehouse, so the whole quarter from Checkpoint 6
+# must be loaded.
+
+hanoi_revenue: null         # a whole number, no $ and no commas
+hanoi_paid_bookings: null
+last_day: null              # the day after "Data through", as "YYYY-MM-DD"

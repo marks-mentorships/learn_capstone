@@ -1,0 +1,23 @@
+"""Exercise: Configure the stack
+
+Every other file reads its settings from here, so nothing else has a path or an address in it.
+Tests point the stack at a temporary warehouse by setting environment variables.
+
+Your task:
+1. DB_PATH: read the environment variable HOMESTAY_DB. If it is not set, use
+   STACK_DIR / "warehouse" / "homestay.duckdb". It must be a Path in both cases.
+2. API_URL: read HOMESTAY_API. If it is not set, use "http://127.0.0.1:8765".
+
+Try it, from the stack folder:   uv run python -m pipeline.config
+"""
+
+import os
+from pathlib import Path
+
+STACK_DIR = Path(__file__).resolve().parent.parent
+DB_PATH = Path("homestay.duckdb")  # TODO: HOMESTAY_DB, or the default above
+API_URL = "http://localhost:8000"  # TODO: HOMESTAY_API, or the default above
+
+if __name__ == "__main__":
+    print(f"warehouse: {DB_PATH}")
+    print(f"api:       {API_URL}")

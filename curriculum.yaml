@@ -1,0 +1,546 @@
+# curriculum.yaml: every lesson and exercise in the capstone-learn course.
+#
+# One project grows in stack/. Each exercise is one file of it (`exercise:`), so no file belongs to
+# two exercises. `original:` is the untouched scaffold, `test:` is the check that StackVerifier runs,
+# and the finished file is at the same path under solutions/. SPEC.md describes every item.
+
+stages:
+  - id: stage_0_setup
+    title: "Stage 0 — Setup and orientation"
+    items:
+      - id: welcome
+        title: "What you will build"
+        type: lesson
+        file: lessons/stage0/welcome.html
+
+      - id: stack_tour
+        title: "A tour of the stack folder"
+        type: lesson
+        file: lessons/stage0/stack_tour.html
+
+      - id: configure_stack
+        title: "Configure the stack"
+        type: exercise
+        lesson:   lessons/stage0/stack_tour.html
+        exercise: stack/pipeline/config.py
+        original: originals/pipeline/config.py
+        hints:    hints/stage0/configure_stack.md
+        test:     checks/test_configure_stack.py
+        verifier: stack
+
+      - id: meet_the_api
+        title: "Meet the booking API"
+        type: exercise
+        lesson:   lessons/stage0/stack_tour.html
+        exercise: stack/checkpoints/stage0_api.yml
+        original: originals/checkpoints/stage0_api.yml
+        hints:    hints/stage0/meet_the_api.md
+        test:     checks/test_meet_the_api.py
+        verifier: stack
+        quiz:     quiz/stage0.yaml
+
+  - id: stage_1_files
+    title: "Stage 1 — Load the files"
+    items:
+      - id: raw_layer
+        title: "The raw layer"
+        type: lesson
+        file: lessons/stage1/raw_layer.html
+
+      - id: load_files
+        title: "Load a CSV file into the raw layer"
+        type: exercise
+        lesson:   lessons/stage1/raw_layer.html
+        exercise: stack/pipeline/load_files.py
+        original: originals/pipeline/load_files.py
+        hints:    hints/stage1/load_files.md
+        test:     checks/test_load_files.py
+        verifier: stack
+
+      - id: check_columns
+        title: "Stop when a file has changed shape"
+        type: exercise
+        lesson:   lessons/stage1/raw_layer.html
+        exercise: stack/pipeline/check_columns.py
+        original: originals/pipeline/check_columns.py
+        hints:    hints/stage1/check_columns.md
+        test:     checks/test_check_columns.py
+        verifier: stack
+
+      - id: safe_reloads
+        title: "Loading again without breaking anything"
+        type: lesson
+        file: lessons/stage1/safe_reloads.html
+
+      - id: load_snapshots
+        title: "Load all three files, or none of them"
+        type: exercise
+        lesson:   lessons/stage1/safe_reloads.html
+        exercise: stack/pipeline/load_snapshots.py
+        original: originals/pipeline/load_snapshots.py
+        hints:    hints/stage1/load_snapshots.md
+        test:     checks/test_load_snapshots.py
+        verifier: stack
+
+      - id: checkpoint_files
+        title: "Checkpoint 1: the files are in"
+        type: exercise
+        lesson:   lessons/stage1/safe_reloads.html
+        exercise: stack/checkpoints/stage1_files.sql
+        original: originals/checkpoints/stage1_files.sql
+        hints:    hints/stage1/checkpoint_files.md
+        test:     checks/test_checkpoint_files.py
+        verifier: stack
+        quiz:     quiz/stage1.yaml
+
+  - id: stage_2_api
+    title: "Stage 2 — Ingest bookings from the API"
+    items:
+      - id: api_windows
+        title: "Pages, windows and retries"
+        type: lesson
+        file: lessons/stage2/api_windows.html
+
+      - id: get_page
+        title: "Get one page from the API"
+        type: exercise
+        lesson:   lessons/stage2/api_windows.html
+        exercise: stack/pipeline/api_client.py
+        original: originals/pipeline/api_client.py
+        hints:    hints/stage2/get_page.md
+        test:     checks/test_get_page.py
+        verifier: stack
+
+      - id: retry_requests
+        title: "Retry what is worth retrying"
+        type: exercise
+        lesson:   lessons/stage2/api_windows.html
+        exercise: stack/pipeline/retry.py
+        original: originals/pipeline/retry.py
+        hints:    hints/stage2/retry_requests.md
+        test:     checks/test_retry_requests.py
+        verifier: stack
+
+      - id: fetch_day
+        title: "Fetch every page of a day"
+        type: exercise
+        lesson:   lessons/stage2/api_windows.html
+        exercise: stack/pipeline/fetch_day.py
+        original: originals/pipeline/fetch_day.py
+        hints:    hints/stage2/fetch_day.md
+        test:     checks/test_fetch_day.py
+        verifier: stack
+
+      - id: upserts
+        title: "Rows that change: the upsert"
+        type: lesson
+        file: lessons/stage2/upserts.html
+
+      - id: upsert_bookings
+        title: "Upsert the bookings"
+        type: exercise
+        lesson:   lessons/stage2/upserts.html
+        exercise: stack/pipeline/upsert_bookings.py
+        original: originals/pipeline/upsert_bookings.py
+        hints:    hints/stage2/upsert_bookings.md
+        test:     checks/test_upsert_bookings.py
+        verifier: stack
+
+      - id: ingest_bookings
+        title: "Ingest one day of bookings"
+        type: exercise
+        lesson:   lessons/stage2/upserts.html
+        exercise: stack/pipeline/ingest_bookings.py
+        original: originals/pipeline/ingest_bookings.py
+        hints:    hints/stage2/ingest_bookings.md
+        test:     checks/test_ingest_bookings.py
+        verifier: stack
+
+      - id: checkpoint_bookings
+        title: "Checkpoint 2: the first week is in"
+        type: exercise
+        lesson:   lessons/stage2/upserts.html
+        exercise: stack/checkpoints/stage2_bookings.sql
+        original: originals/checkpoints/stage2_bookings.sql
+        hints:    hints/stage2/checkpoint_bookings.md
+        test:     checks/test_checkpoint_bookings.py
+        verifier: stack
+        quiz:     quiz/stage2.yaml
+
+  - id: stage_3_staging
+    title: "Stage 3 — Staging models with dbt"
+    items:
+      - id: dbt_minimum
+        title: "The dbt you need for this project"
+        type: lesson
+        file: lessons/stage3/dbt_minimum.html
+
+      - id: dbt_profile
+        title: "Connect dbt to the warehouse"
+        type: exercise
+        lesson:   lessons/stage3/dbt_minimum.html
+        exercise: stack/transform/profiles.yml
+        original: originals/transform/profiles.yml
+        hints:    hints/stage3/dbt_profile.md
+        test:     checks/test_dbt_profile.py
+        verifier: stack
+
+      - id: declare_sources
+        title: "Declare the raw tables as sources"
+        type: exercise
+        lesson:   lessons/stage3/dbt_minimum.html
+        exercise: stack/transform/models/staging/_sources.yml
+        original: originals/transform/models/staging/_sources.yml
+        hints:    hints/stage3/declare_sources.md
+        test:     checks/test_declare_sources.py
+        verifier: stack
+
+      - id: staging_rules
+        title: "What a staging model does"
+        type: lesson
+        file: lessons/stage3/staging_rules.html
+
+      - id: stg_listings
+        title: "stg_listings: text to types"
+        type: exercise
+        lesson:   lessons/stage3/staging_rules.html
+        exercise: stack/transform/models/staging/stg_listings.sql
+        original: originals/transform/models/staging/stg_listings.sql
+        hints:    hints/stage3/stg_listings.md
+        test:     checks/test_stg_listings.py
+        verifier: stack
+
+      - id: stg_cities
+        title: "stg_cities: clean a hand-made sheet"
+        type: exercise
+        lesson:   lessons/stage3/staging_rules.html
+        exercise: stack/transform/models/staging/stg_cities.sql
+        original: originals/transform/models/staging/stg_cities.sql
+        hints:    hints/stage3/stg_cities.md
+        test:     checks/test_stg_cities.py
+        verifier: stack
+
+      - id: stg_bookings
+        title: "stg_bookings: money and time"
+        type: exercise
+        lesson:   lessons/stage3/staging_rules.html
+        exercise: stack/transform/models/staging/stg_bookings.sql
+        original: originals/transform/models/staging/stg_bookings.sql
+        hints:    hints/stage3/stg_bookings.md
+        test:     checks/test_stg_bookings.py
+        verifier: stack
+
+      - id: checkpoint_staging
+        title: "Checkpoint 3: staging is built"
+        type: exercise
+        lesson:   lessons/stage3/staging_rules.html
+        exercise: stack/checkpoints/stage3_staging.sql
+        original: originals/checkpoints/stage3_staging.sql
+        hints:    hints/stage3/checkpoint_staging.md
+        test:     checks/test_checkpoint_staging.py
+        verifier: stack
+        quiz:     quiz/stage3.yaml
+
+  - id: stage_4_star
+    title: "Stage 4 — The star schema"
+    items:
+      - id: grain_and_star
+        title: "Grain, facts and dimensions"
+        type: lesson
+        file: lessons/stage4/grain_and_star.html
+
+      - id: dim_listings
+        title: "dim_listings"
+        type: exercise
+        lesson:   lessons/stage4/grain_and_star.html
+        exercise: stack/transform/models/marts/dim_listings.sql
+        original: originals/transform/models/marts/dim_listings.sql
+        hints:    hints/stage4/dim_listings.md
+        test:     checks/test_dim_listings.py
+        verifier: stack
+
+      - id: dim_dates
+        title: "dim_dates"
+        type: exercise
+        lesson:   lessons/stage4/grain_and_star.html
+        exercise: stack/transform/models/marts/dim_dates.sql
+        original: originals/transform/models/marts/dim_dates.sql
+        hints:    hints/stage4/dim_dates.md
+        test:     checks/test_dim_dates.py
+        verifier: stack
+
+      - id: fct_bookings
+        title: "fct_bookings"
+        type: exercise
+        lesson:   lessons/stage4/grain_and_star.html
+        exercise: stack/transform/models/marts/fct_bookings.sql
+        original: originals/transform/models/marts/fct_bookings.sql
+        hints:    hints/stage4/fct_bookings.md
+        test:     checks/test_fct_bookings.py
+        verifier: stack
+
+      - id: join_traps
+        title: "Joins that change the total"
+        type: lesson
+        file: lessons/stage4/join_traps.html
+
+      - id: checkpoint_star
+        title: "Checkpoint 4: the star is built"
+        type: exercise
+        lesson:   lessons/stage4/join_traps.html
+        exercise: stack/checkpoints/stage4_star.sql
+        original: originals/checkpoints/stage4_star.sql
+        hints:    hints/stage4/checkpoint_star.md
+        test:     checks/test_checkpoint_star.py
+        verifier: stack
+        quiz:     quiz/stage4.yaml
+
+  - id: stage_5_revenue
+    title: "Stage 5 — Tests and one revenue number"
+    items:
+      - id: data_tests
+        title: "Data tests"
+        type: lesson
+        file: lessons/stage5/data_tests.html
+
+      - id: star_tests
+        title: "Test the star schema"
+        type: exercise
+        lesson:   lessons/stage5/data_tests.html
+        exercise: stack/transform/models/marts/_marts.yml
+        original: originals/transform/models/marts/_marts.yml
+        hints:    hints/stage5/star_tests.md
+        test:     checks/test_star_tests.py
+        verifier: stack
+
+      - id: one_revenue_number
+        title: "One revenue number"
+        type: lesson
+        file: lessons/stage5/one_revenue_number.html
+
+      - id: mart_daily_revenue
+        title: "mart_daily_revenue"
+        type: exercise
+        lesson:   lessons/stage5/one_revenue_number.html
+        exercise: stack/transform/models/marts/mart_daily_revenue.sql
+        original: originals/transform/models/marts/mart_daily_revenue.sql
+        hints:    hints/stage5/mart_daily_revenue.md
+        test:     checks/test_mart_daily_revenue.py
+        verifier: stack
+
+      - id: revenue_matches_raw
+        title: "Prove the revenue number"
+        type: exercise
+        lesson:   lessons/stage5/one_revenue_number.html
+        exercise: stack/transform/tests/assert_revenue_matches_raw.sql
+        original: originals/transform/tests/assert_revenue_matches_raw.sql
+        hints:    hints/stage5/revenue_matches_raw.md
+        test:     checks/test_revenue_matches_raw.py
+        verifier: stack
+
+      - id: checkpoint_revenue
+        title: "Checkpoint 5: marketing and sales agree"
+        type: exercise
+        lesson:   lessons/stage5/one_revenue_number.html
+        exercise: stack/checkpoints/stage5_revenue.sql
+        original: originals/checkpoints/stage5_revenue.sql
+        hints:    hints/stage5/checkpoint_revenue.md
+        test:     checks/test_checkpoint_revenue.py
+        verifier: stack
+        quiz:     quiz/stage5.yaml
+
+  - id: stage_6_daily_run
+    title: "Stage 6 — The daily run"
+    items:
+      - id: what_a_runner_does
+        title: "What a runner does"
+        type: lesson
+        file: lessons/stage6/what_a_runner_does.html
+
+      - id: run_log
+        title: "Write down every run"
+        type: exercise
+        lesson:   lessons/stage6/what_a_runner_does.html
+        exercise: stack/pipeline/run_log.py
+        original: originals/pipeline/run_log.py
+        hints:    hints/stage6/run_log.md
+        test:     checks/test_run_log.py
+        verifier: stack
+
+      - id: run_daily
+        title: "Run the day in order"
+        type: exercise
+        lesson:   lessons/stage6/what_a_runner_does.html
+        exercise: stack/pipeline/run_daily.py
+        original: originals/pipeline/run_daily.py
+        hints:    hints/stage6/run_daily.md
+        test:     checks/test_run_daily.py
+        verifier: stack
+
+      - id: reruns_and_backfills
+        title: "Reruns and backfills"
+        type: lesson
+        file: lessons/stage6/reruns_and_backfills.html
+
+      - id: backfill
+        title: "Backfill a range of days"
+        type: exercise
+        lesson:   lessons/stage6/reruns_and_backfills.html
+        exercise: stack/pipeline/backfill.py
+        original: originals/pipeline/backfill.py
+        hints:    hints/stage6/backfill.md
+        test:     checks/test_backfill.py
+        verifier: stack
+
+      - id: checkpoint_quarter
+        title: "Checkpoint 6: the whole quarter"
+        type: exercise
+        lesson:   lessons/stage6/reruns_and_backfills.html
+        exercise: stack/checkpoints/stage6_quarter.sql
+        original: originals/checkpoints/stage6_quarter.sql
+        hints:    hints/stage6/checkpoint_quarter.md
+        test:     checks/test_checkpoint_quarter.py
+        verifier: stack
+        quiz:     quiz/stage6.yaml
+
+  - id: stage_7_airflow
+    title: "Stage 7 — Schedule it with Airflow"
+    items:
+      - id: airflow_minimum
+        title: "The Airflow you need for this project"
+        type: lesson
+        file: lessons/stage7/airflow_minimum.html
+
+      - id: which_day
+        title: "Which day does a run load?"
+        type: lesson
+        file: lessons/stage7/which_day.html
+
+      - id: homestay_dag
+        title: "The daily DAG"
+        type: exercise
+        lesson:   lessons/stage7/which_day.html
+        exercise: stack/dags/homestay_daily.py
+        original: originals/dags/homestay_daily.py
+        hints:    hints/stage7/homestay_dag.md
+        test:     checks/test_homestay_dag.py
+        verifier: stack
+
+      - id: dag_test
+        title: "Test the DAG without running Airflow"
+        type: exercise
+        lesson:   lessons/stage7/airflow_minimum.html
+        exercise: stack/tests/test_dag.py
+        original: originals/tests/test_dag.py
+        hints:    hints/stage7/dag_test.md
+        test:     checks/test_dag_test.py
+        verifier: stack
+
+      - id: checkpoint_dag
+        title: "Checkpoint 7: the DAG runs your pipeline"
+        type: exercise
+        lesson:   lessons/stage7/which_day.html
+        exercise: stack/checkpoints/stage7_dag.yml
+        original: originals/checkpoints/stage7_dag.yml
+        hints:    hints/stage7/checkpoint_dag.md
+        test:     checks/test_checkpoint_dag.py
+        verifier: stack
+        quiz:     quiz/stage7.yaml
+
+  - id: stage_8_dashboard
+    title: "Stage 8 — The dashboard"
+    items:
+      - id: dashboard_minimum
+        title: "The Streamlit you need for this project"
+        type: lesson
+        file: lessons/stage8/dashboard_minimum.html
+
+      - id: dashboard_data
+        title: "Read the numbers for the dashboard"
+        type: exercise
+        lesson:   lessons/stage8/dashboard_minimum.html
+        exercise: stack/dashboard/data.py
+        original: originals/dashboard/data.py
+        hints:    hints/stage8/dashboard_data.md
+        test:     checks/test_dashboard_data.py
+        verifier: stack
+
+      - id: trust_the_number
+        title: "A number people can trust"
+        type: lesson
+        file: lessons/stage8/trust_the_number.html
+
+      - id: freshness
+        title: "Say how fresh the number is"
+        type: exercise
+        lesson:   lessons/stage8/trust_the_number.html
+        exercise: stack/dashboard/freshness.py
+        original: originals/dashboard/freshness.py
+        hints:    hints/stage8/freshness.md
+        test:     checks/test_freshness.py
+        verifier: stack
+
+      - id: dashboard_app
+        title: "Build the dashboard"
+        type: exercise
+        lesson:   lessons/stage8/dashboard_minimum.html
+        exercise: stack/dashboard/app.py
+        original: originals/dashboard/app.py
+        hints:    hints/stage8/dashboard_app.md
+        test:     checks/test_dashboard_app.py
+        verifier: stack
+
+      - id: checkpoint_dashboard
+        title: "Checkpoint 8: the agreed number on a page"
+        type: exercise
+        lesson:   lessons/stage8/trust_the_number.html
+        exercise: stack/checkpoints/stage8_dashboard.yml
+        original: originals/checkpoints/stage8_dashboard.yml
+        hints:    hints/stage8/checkpoint_dashboard.md
+        test:     checks/test_checkpoint_dashboard.py
+        verifier: stack
+        quiz:     quiz/stage8.yaml
+
+  - id: stage_9_ship
+    title: "Stage 9 — CI and ship"
+    items:
+      - id: ci_minimum
+        title: "Tests on every push"
+        type: lesson
+        file: lessons/stage9/ci_minimum.html
+
+      - id: pipeline_tests
+        title: "Test the pipeline from end to end"
+        type: exercise
+        lesson:   lessons/stage9/ci_minimum.html
+        exercise: stack/tests/test_pipeline.py
+        original: originals/tests/test_pipeline.py
+        hints:    hints/stage9/pipeline_tests.md
+        test:     checks/test_pipeline_tests.py
+        verifier: stack
+
+      - id: ci_workflow
+        title: "Run the tests on every push"
+        type: exercise
+        lesson:   lessons/stage9/ci_minimum.html
+        exercise: stack/.github/workflows/ci.yml
+        original: originals/.github/workflows/ci.yml
+        hints:    hints/stage9/ci_workflow.md
+        test:     checks/test_ci_workflow.py
+        verifier: stack
+
+      - id: ship_it
+        title: "Make it your own repo"
+        type: lesson
+        file: lessons/stage9/ship_it.html
+
+      - id: ship_repo
+        title: "Final checkpoint: a fresh clone works"
+        type: exercise
+        lesson:   lessons/stage9/ship_it.html
+        exercise: stack/checkpoints/stage9_ship.yml
+        original: originals/checkpoints/stage9_ship.yml
+        hints:    hints/stage9/ship_repo.md
+        test:     checks/test_ship_repo.py
+        verifier: stack
+        quiz:     quiz/stage9.yaml

@@ -1,0 +1,11 @@
+-- Checkpoint 2: the first week of bookings is in your warehouse
+--
+-- 1. With the API running in another tab, load 1 to 7 January, from the stack folder:
+--     for d in 01 02 03 04 05 06 07; do uv run python -m pipeline.ingest_bookings --day 2020-01-$d; done
+-- 2. Write one query below: how many bookings were created on each of those seven days?
+--    Return two columns, the day and the number of bookings, from raw.bookings.
+--    created_at is text such as 2020-01-04T10:03:49Z. Keep only bookings created before 2020-01-08,
+--    so the answer stays the same when you load more days later.
+--
+-- Run your query:   uv run python tools/query.py checkpoints/stage2_bookings.sql
+

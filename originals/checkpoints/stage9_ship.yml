@@ -1,0 +1,16 @@
+# Final checkpoint: the stack is a repo of its own
+#
+# 1. Write stack/README.md: replace every TODO. A stranger should be able to run the project from it.
+# 2. Copy the stack out of the course and make it a repo:
+#      cp -R ~/learn_capstone/stack ~/homestay-stack
+#      cd ~/homestay-stack
+#      git init -b main
+#      git add .
+#      git status          (warehouse/ must not be in the list: .gitignore keeps the data out)
+#      git commit -m "Homestay analytics stack"
+# 3. Write the folder of the new repo below. ~ works.
+#
+# The check clones your repo into a temporary folder, as GitHub would, and runs the commands of
+# your CI workflow there: ruff check, then pytest. It takes about half a minute.
+
+repo: null

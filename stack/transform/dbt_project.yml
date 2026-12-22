@@ -1,0 +1,16 @@
+name: homestay
+version: "1.0.0"
+profile: homestay
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  homestay:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

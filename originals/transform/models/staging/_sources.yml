@@ -1,0 +1,17 @@
+# Exercise: Declare the raw tables as sources
+#
+# A source tells dbt about a table that dbt did not build. Models then read it with
+# {{ source('raw', 'listings') }}, never with a hard-coded raw.listings.
+#
+# Your task: declare one source named raw, in the schema raw, with the four tables your
+# pipeline loads: listings, users, city_sheet and bookings. The first one is done.
+#
+# Try it, from stack/transform:   uv run dbt ls --resource-type source
+
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: listings

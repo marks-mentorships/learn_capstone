@@ -1,0 +1,7 @@
+health: ok
+rows_changed: 17
+pages: 2
+booking_44:
+  user_id: 5
+  listing_id: 2
+  status: pending

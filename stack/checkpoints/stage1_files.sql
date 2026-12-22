@@ -1,0 +1,11 @@
+-- Checkpoint 1: the files are in your warehouse
+--
+-- 1. Load all three files, from the stack folder:   uv run python -m pipeline.load_snapshots
+-- 2. Write one query below: how many listings does each city have?
+--    Return two columns, the city and the number of listings, from raw.listings.
+--
+-- Run your query, from the stack folder:
+--     uv run python tools/query.py checkpoints/stage1_files.sql
+--
+-- The check looks at your real warehouse, then runs this query on it.
+
