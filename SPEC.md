@@ -15,7 +15,7 @@ The design record of this course. Builders write the lessons, hints and quizzes 
 | `tools/generate_source.py` | The seeded generator behind `stack/source/` |
 | `tests/test_course_walk.py` | Walks all exercises: scaffold fails, solution passes |
 
-**What is left to build:** `lessons/stageN/<id>.md` (and the built `.html`), `images/`, `hints/stageN/<id>.md` (copy the three hints below), `quiz/stageN.yaml`, `build_lessons.py`, `GLOSSARY.md`, `LICENSE`, CI for this repo, and `learn-engine` in `pyproject.toml` (see "Engine").
+**What is left to build:** `lessons/stageN/<id>.md` (and the built `.html`), the drawings, `hints/stageN/<id>.md` (copy the three hints below) and `quiz/stageN.yaml`. CLAUDE.md has the commands.
 
 In the item sections, **Task in short** is a summary for builders. The learner's text is the header of the scaffold. If you change one, change `originals/` and `stack/` together.
 
@@ -116,7 +116,7 @@ Four checks test the learner's tests: `star_tests` and `revenue_matches_raw` bre
 
 ## Engine
 
-The course runs on `learn_engine`. `cli/main.py` is ready, and was tested against the engine's source at commit f2a2824 with `PYTHONPATH=../learn_engine/src`. When the engine's tag is on GitHub, add `"learn-engine @ git+https://github.com/marks-mentorships/learn_engine@v0.1.0"` to `dependencies` and run `uv lock`. Add `certificate.html` to `.gitignore`.
+The course runs on `learn_engine`, pinned to the tag `v0.1.1` in `pyproject.toml`. To use a newer tag, change it there, run `uv lock` and run the walk.
 
 - Do not copy the engine template's `tests/test_engine_smoke.py`: it expects exercises under `exercises/`. `tests/test_course_walk.py` replaces it.
 - `reset` and `x` copy `originals/` back. They do not delete `stack/warehouse/`. The learner can delete that folder by hand; every command creates it again.

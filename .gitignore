@@ -4,12 +4,16 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+build/
+.DS_Store
 
 # Per-machine learner state: never committed
 progress.txt
 curriculum.html
+certificate.html
 stack/warehouse/
 stack/transform/target/
 stack/transform/logs/
 stack/logs/
-node_modules/
+# no trailing slash: it may be a symlink
+node_modules

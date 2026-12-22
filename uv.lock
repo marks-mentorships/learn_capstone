@@ -409,14 +409,13 @@ dependencies = [
     { name = "dbt-core" },
     { name = "dbt-duckdb" },
     { name = "duckdb" },
+    { name = "learn-engine" },
     { name = "markdown" },
     { name = "pytest" },
     { name = "pyyaml" },
     { name = "requests" },
-    { name = "rich" },
     { name = "ruff" },
     { name = "streamlit" },
-    { name = "typer" },
 ]
 
 [package.metadata]
@@ -425,14 +424,13 @@ requires-dist = [
     { name = "dbt-core", specifier = "==1.12.8" },
     { name = "dbt-duckdb", specifier = "==1.12.0" },
     { name = "duckdb", specifier = "==2.0.1" },
+    { name = "learn-engine", git = "https://github.com/marks-mentorships/learn_engine?rev=v0.1.1" },
     { name = "markdown", specifier = ">=3.0" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "requests", specifier = "==2.34.2" },
-    { name = "rich", specifier = ">=13.0" },
     { name = "ruff", specifier = "==0.17.8" },
     { name = "streamlit", specifier = "==1.69.0" },
-    { name = "typer", specifier = ">=0.12" },
 ]
 
 [[package]]
@@ -1182,6 +1180,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ee/e7/de1e4d14b4fb0f6c989e785b193d8635486fe30d31379025d7a014d4504e/lazy_object_proxy-1.13.1-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:3b1acbff97d1809b68ef6827f4468a317eaa287b5980ce72bd9e8e932fb31bb4", size = 71375, upload-time = "2026-12-08T10:00:04.799Z" },
     { url = "https://files.pythonhosted.org/packages/d6/02/2559969bc7232f3cd7a1d114384e414ca90036a110443f667bd60d07a312/lazy_object_proxy-1.13.1-cp312-cp312-win_amd64.whl", hash = "sha256:37da3c778d18e21e94de431ed998fa1f6810cb17ef36256e2781a8ab5015d039", size = 26053, upload-time = "2026-12-08T10:00:05.751Z" },
     { url = "https://files.pythonhosted.org/packages/53/61/adeb56c21c710338c9d0a17990bf0eb9b5bdef6791b9acf7219ec11f2998/lazy_object_proxy-1.13.1-cp312-cp312-win_arm64.whl", hash = "sha256:b2001910642631481d649ed04bcb648bd976b0095d2b9834c5edd29e7b06e590", size = 24960, upload-time = "2026-12-08T10:00:06.794Z" },
+]
+
+[[package]]
+name = "learn-engine"
+version = "0.1.1"
+source = { git = "https://github.com/marks-mentorships/learn_engine?rev=v0.1.1#b8f085a162d94d99dd5c801bc4623150bbd52303" }
+dependencies = [
+    { name = "markdown" },
+    { name = "pytest" },
+    { name = "pyyaml" },
+    { name = "rich" },
+    { name = "typer" },
 ]
 
 [[package]]

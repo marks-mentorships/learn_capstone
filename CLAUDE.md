@@ -17,11 +17,11 @@ The course runs on the shared engine (`learn_engine`). This repo holds the conte
 | Check | `checks/test_<id>.py`, named by `test:` on the item |
 | Hints | `hints/stageN/<id>.md`: exactly 3 `## Hint N` sections |
 | Quiz | `quiz/stageN.yaml`, attached to the stage's last item |
-| Drawings | `images/stageN/<id>/NN_name.png` |
+| Drawings | `drawings/src/stageN/<id>/NN_name.js` and its rendered `images/stageN/<id>/NN_name.png` |
 
 An exercise's `lesson:` points at the page that teaches it. One page serves several exercises, so there is no page per exercise. An `id` never changes: `progress.txt` stores it.
 
-After writing Markdown, build the HTML: `uv run python build_lessons.py lessons/stageN/<id>.md`. Never edit `.html` by hand.
+Build the pages and pictures as described in [Building lessons and drawings](#building-lessons-and-drawings). Words are defined in [GLOSSARY.md](GLOSSARY.md).
 
 ## The project in stack/
 
@@ -68,6 +68,7 @@ After writing Markdown, build the HTML: `uv run python build_lessons.py lessons/
 ```bash
 uv run pytest                       # walks all 40 exercises, 5 to 10 minutes
 uv run capstone-learn lint          # files, ids and quizzes
+uv run python -m learn_engine lint .   # the same without checking the verifier's name
 uv run python tools/generate_source.py && git diff --stat stack/source    # must show no change
 ```
 
@@ -88,12 +89,77 @@ One file per stage, 8 to 12 questions, on the SPEC's topics for that stage: `mul
 - The engine shuffles options. In an explanation write "option b"; never "the first option" or "all of the above".
 - Ask what happens, not what a word means: "The API answers 400. What does `with_retry` do?"
 
-## Drawings
+## Building lessons and drawings
 
-Ink on white, handwriting, one violet highlight on the point, at most one blue accent. The SPEC names one drawing per lesson. Use the project's real rows and numbers. The alt text says what the picture shows. Open every picture and check for cut-off text, overlaps and wrong data.
+### Lessons
+
+The source is `lessons/stageN/<id>.md`. `<id>` is the item id of the lesson in `curriculum.yaml`. Build one page, from the repo root:
+
+```bash
+uv run python build_lessons.py lessons/stageN/<id>.md
+```
+
+This writes `lessons/stageN/<id>.html` next to the source. Commit both. Never edit `.html` by hand. Without a path the command rebuilds every page, so always give a path while other people are working.
+
+Start the file with `# Title`: the first line becomes the page title. Put an empty line before every list, table and code block. A picture is linked from the page's folder: `![What the picture shows](../../images/stageN/<id>/01_name.png)`.
+
+### Drawings
+
+The source is `drawings/src/stageN/<id>/NN_name.js`, and the picture is `images/stageN/<id>/NN_name.png`. `<id>` is the lesson, `NN` counts from `01`. Render one drawing, from the repo root, with Node 22:
+
+```bash
+~/.nvm/versions/node/v22.23.2/bin/node drawings/render.mjs drawings/src/stageN/<id>/NN_name.js
+```
+
+Commit the `.js` and the `.png`. `drawings/node_modules` is not in git: see [drawings/README.md](drawings/README.md) if it is missing. Copy the shape of `drawings/src/stage0/welcome/01_whole_stack.js`:
+
+```js
+// size: 2000x1000
+// out: images/stage0/welcome/01_whole_stack.png
+// Reader gets: <one sentence: what the reader understands at a glance>
+...drawing code...
+```
+
+These helpers are ready to use: `rect(x,y,w,h)`, `ell(cx,cy,w,h)`, `line(x1,y1,x2,y2)`, `curve(points)`, `arrow(points)`, `highlight(x,y,w,h)`, `text(string,x,y,size,anchor,color)`, `lines(array,x,y,size)` for code and output, `cyl(x,y,w,h)` for storage, `frame(x,y,w,h,'browser'|'terminal'|'editor',title)`, `person(x,groundY,{pose,mood})` and `signature()`. Colors: `INK`, `GREY`, `BLUE`, `VIOLET`. The code is at the top of `drawings/render.mjs`.
+
+Style:
+
+- Hand-drawn rough.js lines in ink on white. All text in the handwriting font.
+- 2000 wide, 900 to 1200 high. The page shows it about 812 wide, so text is 34 or bigger, code 36 to 44.
+- At most one violet `highlight()`, behind the point of the picture. Call it before the ink on top of it.
+- At most one `BLUE` accent. Everything else is ink or grey.
+- Real data, not icons: the project's own rows, table names and numbers. No logos; write the tool's name.
+- `signature()` last, with nothing over it in the bottom right corner.
+- The SPEC names one drawing for each lesson and what to highlight.
+- The alt text says what the picture shows. Open every PNG and check for cut-off text, overlaps and wrong data.
+
+### Getting real output for a lesson
+
+Never run the pipeline in the repo's own `stack/`, and never solve an exercise there. Its files are the scaffolds, several agents share it, and a DuckDB file allows one writer. Work in a copy with the solutions in place. `BOX` is a folder of your own, outside the repo. Give every agent its own API port: 8800 + the stage number.
+
+```bash
+REPO=~/learn_capstone           # the absolute path of the repo
+BOX=/absolute/path/of/your/scratch/box
+rsync -a --exclude .venv --exclude .git --exclude node_modules --exclude warehouse --exclude progress.txt $REPO/ $BOX/
+cp -R $BOX/solutions/. $BOX/stack/
+
+# in every new shell
+export PATH=$REPO/.venv/bin:$PATH PYTHONPATH=$BOX AIRFLOW_HOME=$BOX/airflow HOMESTAY_API=http://127.0.0.1:880N
+unset HOMESTAY_DB VIRTUAL_ENV
+cd $BOX/stack
+python source_api/server.py --port 880N          # leave it running; stop it when you are done
+python -m pipeline.backfill --from 2020-01-01 --to 2020-03-31       # about a minute: the whole quarter
+```
+
+- In the copy, run `python ...`, `dbt ...` and `streamlit ...` without `uv run`. `uv run` would install a second environment of 825 MB there. In the lesson, print the command as the learner types it: with `uv run`, and with port 8765.
+- If you paste an address or a path from the copy, change it to `http://127.0.0.1:8765` and `~/learn_capstone/stack`.
+- `cp $BOX/originals/<path> $BOX/stack/<path>` brings one scaffold back, for the output of an unsolved exercise.
+- Check one exercise the way the learner does: `cd $BOX`, `echo <item id> > progress.txt`, `python -m cli.main verify`. `COLUMNS=160` in front keeps long messages on one line.
 
 ## Rules for agents working in parallel
 
-- Touch only your own stage's files: `lessons/stageN/`, `hints/stageN/`, `quiz/stageN.yaml`, `images/stageN/`.
+- Touch only your own stage's files: `lessons/stageN/`, `hints/stageN/`, `quiz/stageN.yaml`, `images/stageN/`, `drawings/src/stageN/`.
 - Do not edit `curriculum.yaml`, `stack/`, `originals/`, `solutions/`, `checks/`, `verifier/` or `cli/`. If one of them is wrong, say so in your report.
-- Do not commit or push. The lead does that.
+- Commit only your own paths: `git add <paths>`, then `git commit -m "..." -- <paths>`. Never `git add -A` or `git commit -a`. If the index is locked, wait and try again. Do not push.
+- Exercise checks use a temporary folder and a free port, so they may run at the same time. A checkpoint reads the warehouse of the copy it runs in: do not run the pipeline or a dashboard on the same copy at that moment.
+- Do not run `uv run pytest` while other agents work. It takes minutes of full CPU, and a slow computer can push a check over its 300 seconds.

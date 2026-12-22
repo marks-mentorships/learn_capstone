@@ -9,8 +9,12 @@ Takes a few minutes. One stage's checks need the stages before it, so the walk i
 
 import os
 import shutil
+import socket
 import subprocess
 import sys
+import time
+import tomllib
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -39,9 +43,21 @@ def course(tmp_path, monkeypatch):
     for name in [n for n in os.environ if n.startswith(("HOMESTAY_", "DBT_", "GIT_"))]:
         monkeypatch.delenv(name)
     monkeypatch.setenv("COURSE_ROOT", str(root))
-    monkeypatch.setenv("HOMESTAY_API", "http://127.0.0.1:18765")  # not the learner's port, which may be busy
-    api = subprocess.Popen([PY, "source_api/server.py", "--port", "18765"], cwd=root / "stack",
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    monkeypatch.setenv("HOMESTAY_API", f"http://127.0.0.1:{port}")
+    api = subprocess.Popen([PY, "source_api/server.py", "--port", str(port)], cwd=root / "stack",
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(100):
+        assert api.poll() is None, "the API stopped"
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5).close()
+            break
+        except OSError:
+            time.sleep(0.1)
+    else:
+        pytest.fail("the API did not start")
     yield root
     api.terminate()
     api.wait()
@@ -55,6 +71,16 @@ def ship(course: Path, repo: Path) -> None:
     for command in (["init", "-q", "-b", "main"], ["add", "."], ["commit", "-qm", "Homestay analytics stack"]):
         subprocess.run([*git, *command], cwd=repo, check=True)
     (course / "stack" / "checkpoints" / "stage9_ship.yml").write_text(f"repo: {repo}\n")
+
+
+def test_exercises_are_untouched():
+    changed = [i["id"] for i in ITEMS if (ROOT / i["exercise"]).read_bytes() != (ROOT / i["original"]).read_bytes()]
+    assert not changed, f"stack/ and originals/ differ: {changed}"
+
+
+def test_versions_agree():
+    pins = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["dependencies"]
+    assert sorted(p for p in pins if "==" in p) == sorted((ROOT / "stack/requirements.txt").read_text().split())
 
 
 def test_walk(course, tmp_path):

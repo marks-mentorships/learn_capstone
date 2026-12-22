@@ -5,10 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "capstone-learn"
 version = "0.1.0"
+description = "Capstone, one stack end to end: an interactive terminal course."
+readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "typer>=0.12",
-    "rich>=13.0",
+    "learn-engine @ git+https://github.com/marks-mentorships/learn_engine@v0.1.1",
     "pyyaml>=6.0",
     "markdown>=3.0",
     # the stack: the same pins as stack/requirements.txt
