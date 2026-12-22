@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>What a runner does</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>What a runner does</h1>
+<p>You have three commands: ingest the bookings, load the files, build the models. Somebody has to run them every day. Tuan will not do that by hand. A <strong>runner</strong> is a program that runs the steps for him.</p>
+<p>The steps are in <code>pipeline/steps.py</code>, a given file. <code>run_step("load", day)</code> starts one step as its own process.</p>
+<h2>Order</h2>
+<p>The models read the raw tables. So today&rsquo;s rows must arrive first: <code>ingest</code>, then <code>load</code>, then <code>transform</code>.</p>
+<h2>Stop at the first failure</h2>
+<p><img alt="A good day runs ingest, load and transform, and ops.pipeline_runs gets success. When load fails, transform does not run and the row says failed." src="../../images/stage6/what_a_runner_does/01_stop_at_failure.png" /></p>
+<p>Here is the trap of this stage. The warehouse has 1 to 7 January. The API is down. Somebody runs the three steps for 8 January, one after the other, and does not look at the errors (in <code>~/learn_capstone/stack</code>):</p>
+<pre><code class="language-bash">uv run python -m pipeline.ingest_bookings --day 2020-01-08
+uv run python -m pipeline.load_snapshots
+cd transform &amp;&amp; uv run dbt build
+echo $?
+cd ..
+</code></pre>
+<p>The first command fails with a long error. The other two work. dbt ends with:</p>
+<pre><code class="language-text">Done. PASS=18 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=18
+0
+</code></pre>
+<p>All green. This is the revenue per day, added up from <code>analytics.mart_daily_revenue</code>:</p>
+<pre><code class="language-text">┌────────────┬───────────────┬────────┐
+│  date_day  │    revenue    │  paid  │
+├────────────┼───────────────┼────────┤
+│ 2020-01-06 │       3561.90 │     15 │
+│ 2020-01-07 │       3809.38 │     15 │
+│ 2020-01-08 │          0.00 │      0 │
+└────────────┴───────────────┴────────┘
+</code></pre>
+<p>Hoa would read &ldquo;8 January: nothing sold&rdquo;. With the bookings ingested, the same day is <strong>2839.12</strong> from 13 paid bookings. No error message points at the 0.00. So a runner stops at the first step that fails.</p>
+<h2>Exit codes</h2>
+<p>Every program ends with a number, its <strong>exit code</strong>. 0 is success. Everything else is failure. <code>echo $?</code> prints the exit code of the last command. It works the same on Mac and WSL.</p>
+<p>With the API running:</p>
+<pre><code class="language-bash">uv run python -m pipeline.ingest_bookings --day 2020-01-08; echo $?
+</code></pre>
+<pre><code class="language-text">2020-01-08: 26 bookings changed
+0
+</code></pre>
+<p>With the API stopped (only the last line of the error is shown here):</p>
+<pre><code class="language-text">requests.exceptions.ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8765): Max retries exceeded with url: /v1/bookings?updated_from=2020-01-08&amp;updated_to=2020-01-09&amp;page=1 (Caused by NewConnectionError(&quot;HTTPConnection(host='127.0.0.1', port=8765): Failed to establish a new connection: [Errno 61] Connection refused&quot;))
+1
+</code></pre>
+<p>The number after <code>Errno</code> differs between Mac and WSL.</p>
+<p>A scheduler such as Airflow does not read your messages. It reads the exit code. A program that prints &ldquo;failed&rdquo; and ends with 0 has told the scheduler that it worked.</p>
+<p>In Python, <code>sys.exit("some message")</code> prints the message and ends with 1. <code>run_step</code> raises <code>subprocess.CalledProcessError</code> when a step ends with a code that is not 0.</p>
+<h2>A run log</h2>
+<p>Exit codes are gone when you close the terminal. So each run also writes a row to the table <code>ops.pipeline_runs</code>. Then &ldquo;did it work?&rdquo; is a query.</p>
+<p>The row is written <strong>before</strong> the work, with status <code>running</code>. After the work it changes to <code>success</code> or <code>failed</code>. If the laptop dies or you press Ctrl-C, the row stays <code>running</code>. That is honest: the run never finished. A row written only at the end would not exist at all.</p>
+<h2>A context manager in ten lines</h2>
+<p><code>with something():</code> runs code before and after a block. You write your own with <code>@contextmanager</code>. Save this as <code>shop.py</code> anywhere:</p>
+<pre><code class="language-python">from contextlib import contextmanager
+
+
+@contextmanager
+def shop():
+    print(&quot;open the door&quot;)             # before: runs when the block starts
+    try:
+        yield                          # the body of the with block runs here
+    except ValueError as error:
+        print(f&quot;problem: {error}&quot;)     # runs only if the body failed
+        raise                          # pass the error on
+    print(&quot;count the money&quot;)           # after: runs only if the body worked
+
+
+with shop():
+    print(&quot;sell a coffee&quot;)
+
+print(&quot;---&quot;)
+
+with shop():
+    raise ValueError(&quot;no milk&quot;)
+</code></pre>
+<p>The output, without the lines of code that Python shows inside the error:</p>
+<pre><code class="language-text">open the door
+sell a coffee
+count the money
+---
+open the door
+problem: no milk
+Traceback (most recent call last):
+ValueError: no milk
+</code></pre>
+<p>An error in the block comes out at the <code>yield</code> line. <code>raise</code> sends it on, so the caller still learns about it.</p>
+<h2>One writer at a time</h2>
+<p>A DuckDB file lets one program write at a time. Each step is its own program. If the runner keeps the warehouse open while a step runs, the step cannot open it, and you see <code>... is open in another program. Close it and try again.</code></p>
+<p>So open the warehouse, write the row, and leave the <code>with connect()</code> block before you start anything else. In a context manager, that means before <code>yield</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Running the steps one after the other without checking each one. The numbers are wrong and everything looks green.</li>
+<li>Catching an error, printing it and ending normally. The exit code is 0.</li>
+<li>Holding the warehouse open across <code>yield</code>.</li>
+<li>Writing the log row only after the work. A crashed run leaves no trace.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

@@ -1,0 +1,113 @@
+topic: stage6
+questions:
+  - id: stage6_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`run_daily` runs ingest, load, transform. The `load` step fails. What happens to `transform`?"
+    options:
+      a: "It does not run, because the error ends the loop"
+      b: "It runs on the raw rows that did arrive"
+      c: "It runs, and dbt skips the models that need new files"
+      d: "It waits and runs when `load` works again"
+    answer: a
+    explanation: |
+      `run_step` raises an error when a step fails. The error leaves the loop, so no later step starts.
+    related_item: run_daily
+
+  - id: stage6_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Your program prints `Run failed` and ends with exit code 0. What does a scheduler conclude?"
+    options:
+      a: "It failed, because the word failed was printed"
+      b: "The run worked"
+      c: "Nothing, so it asks a person to look"
+      d: "It failed once and must be tried again"
+    answer: b
+    explanation: |
+      A scheduler reads the exit code, not the messages. 0 means success.
+    related_item: what_a_runner_does
+
+  - id: stage6_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why does `record_run` write the `running` row before the work starts?"
+    options:
+      a: "So the API knows which day is being asked for right now"
+      b: "So dbt can read the row while it builds the models"
+      c: "So a run that dies hard still leaves a row"
+      d: "So the row can be written without opening the warehouse"
+    answer: c
+    explanation: |
+      If the laptop dies or you press Ctrl-C, nothing after the work runs. The `running` row is already there.
+    related_item: run_log
+
+  - id: stage6_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What goes wrong if `record_run` keeps the warehouse open while it waits at `yield`?"
+    options:
+      a: "The log row is written twice, once for each open connection"
+      b: "The step runs, but it reads the data of yesterday"
+      c: "DuckDB deletes the `running` row when the step starts"
+      d: "The step's own process cannot open the file"
+    answer: d
+    explanation: |
+      One program at a time can write to a DuckDB file. Each step is a separate program, so close the warehouse before `yield`.
+    related_item: what_a_runner_does
+
+  - id: stage6_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A backfill of 1 to 10 January stops with 6 January as `failed`. You fix the cause. Which `--from` do you use?"
+    options:
+      a: "2020-01-06"
+      b: "2020-01-07"
+      c: "2020-01-05"
+      d: "2020-01-11"
+    answer: a
+    explanation: |
+      6 January did not arrive, so start there. Days 1 to 5 are already in. Running them again would do no harm.
+    related_item: reruns_and_backfills
+
+  - id: stage6_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why does `backfill` build the models once, after the last day?"
+    options:
+      a: "dbt can only be started one time for each warehouse file"
+      b: "One last build gives the same tables, only sooner"
+      c: "A build between two days would delete the earlier raw rows"
+      d: "The API stops answering while dbt is running a build"
+    answer: b
+    explanation: |
+      The models are built from all raw rows. Only the last build counts, so the others are wasted time.
+    related_item: backfill
+
+  - id: stage6_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "It is morning. Which query tells you whether last night's run worked?"
+    options:
+      a: "Count the rows of `raw.bookings` and see that there are some"
+      b: "Sum the revenue in the mart and see that it is above zero"
+      c: "Read the status of the newest row in `ops.pipeline_runs`"
+      d: "List the tables in the `analytics` schema of the warehouse"
+    answer: c
+    explanation: |
+      Order `ops.pipeline_runs` by `started_at desc` and read the first row. The other three can look fine with data from last week.
+    related_item: reruns_and_backfills
+
+  - id: stage6_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "The API is down. You run ingest, load and `dbt build` by hand. Ingest fails, dbt ends with `ERROR=0`. What does the mart show for the new day?"
+    options:
+      a: "No rows at all for that day, so the gap is easy to see"
+      b: "An error value in the revenue column for that day"
+      c: "The same revenue as the day before, copied forward"
+      d: "Revenue 0.00, with no warning"
+    answer: d
+    explanation: |
+      The mart has a row for every day of the quarter. A day with no ingested bookings looks like a day with no sales.
+    related_item: what_a_runner_does

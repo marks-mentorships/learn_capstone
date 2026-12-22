@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Reruns and backfills</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Reruns and backfills</h1>
+<p>A run failed last night. Or Linh wants the whole quarter loaded today. Both mean: run days again, or run many days.</p>
+<h2>Why a rerun is safe</h2>
+<p>Running the same day twice gives the same result here:</p>
+<ul>
+<li><strong>The window.</strong> One day asks the API for the same bookings every time.</li>
+<li><strong>The upsert.</strong> <code>raw.bookings</code> has one row per booking. A new version replaces an old one. An old version never replaces a newer one.</li>
+<li><strong>The snapshots.</strong> Each load replaces the three file tables. It does not add to them.</li>
+<li><strong>The models.</strong> dbt builds them again from the raw tables. Tables are replaced, views are read fresh.</li>
+</ul>
+<p>Booking 44 shows the upsert. On 4 January it was <code>pending</code>. On 5 January it became <code>paid</code>. With the whole quarter loaded, we ran 4 January again:</p>
+<pre><code class="language-bash">uv run python -m pipeline.run_daily --day 2020-01-04
+</code></pre>
+<p>It printed <code>2020-01-04: 17 bookings changed</code> again. The count is the number of rows the API sent, not the number that differ. Booking 44 is still <code>paid</code>, and the revenue of the quarter is still 1200000.00.</p>
+<h2>Rerun one day</h2>
+<p>Fix the cause, then run the same command again. Nothing to delete, nothing to clean.</p>
+<h2>Backfill</h2>
+<p>A <strong>backfill</strong> loads many days. It goes oldest first. It ingests each day and writes a log row for it. It builds the models once, after the last day. 91 builds would give the same tables as one.</p>
+<pre><code class="language-bash">uv run python -m pipeline.backfill --from 2020-01-01 --to 2020-01-10
+</code></pre>
+<p>A day&rsquo;s <code>success</code> in a backfill means: the bookings of that day arrived. <code>load</code> and <code>transform</code> run after the days, with no log row. If the build at the end fails, every day still says <code>success</code>, but the models are old. Read the end of the output: dbt must say <code>ERROR=0</code>.</p>
+<h2>A stopped backfill</h2>
+<p>We stopped the API while the backfill of 1 to 10 January was running. The output, cut to the lines that matter:</p>
+<pre><code class="language-text">2020-01-01: 14 bookings changed
+2020-01-02: 16 bookings changed
+2020-01-03: 18 bookings changed
+2020-01-04: 17 bookings changed
+2020-01-05: 23 bookings changed
+Traceback (most recent call last):
+...
+requests.exceptions.ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8765): Max retries exceeded with url: /v1/bookings?updated_from=2020-01-06&amp;updated_to=2020-01-07&amp;page=1 (...)
+</code></pre>
+<p>Days 1 to 5 are in. Day 6 is logged as <code>failed</code>. Days 7 to 10 were not tried, and no models were built. Start the API, then start again from the day that failed:</p>
+<pre><code class="language-bash">uv run python -m pipeline.backfill --from 2020-01-06 --to 2020-01-10
+</code></pre>
+<p><img alt="A calendar of 1 to 10 January. Days 1 to 5 succeeded, day 6 failed, days 7 to 10 were not tried. The next command starts again at 6 January." src="../../images/stage6/reruns_and_backfills/01_start_again.png" /></p>
+<p>Starting again from 1 January also works. It only takes longer.</p>
+<h2>Three queries for the morning</h2>
+<p>To run a query, save it in a file in <code>stack/</code>, for example <code>runs.sql</code>, and run:</p>
+<pre><code class="language-bash">uv run python tools/query.py runs.sql
+</code></pre>
+<p><strong>The last runs.</strong> We ran 8 January with the API stopped, then again with it running:</p>
+<pre><code class="language-sql">select run_day, status, error
+from ops.pipeline_runs
+order by started_at desc
+limit 5
+</code></pre>
+<pre><code class="language-text">┌────────────┬─────────┬──────────────────────────────────────────────
+│  run_day   │ status  │                    error
+├────────────┼─────────┼──────────────────────────────────────────────
+│ 2020-01-08 │ success │ NULL
+│ 2020-01-08 │ failed  │ Command '[... 'pipeline.ingest_bookings', '--day', '2020-01-08']' returned non-zero exit status 1.
+│ 2020-01-04 │ success │ NULL
+│ 2020-03-31 │ success │ NULL
+│ 2020-03-30 │ success │ NULL
+└────────────┴─────────┴──────────────────────────────────────────────
+</code></pre>
+<p>The output is shortened. <code>run_daily</code> only knows that a step ended with exit code 1. The real reason is higher up in the terminal. A backfill ingests inside its own process, so its <code>error</code> column holds the real reason.</p>
+<p><strong>Runs that did not succeed.</strong> This also finds rows stuck in <code>running</code>:</p>
+<pre><code class="language-sql">select run_day, status, error
+from ops.pipeline_runs
+where status != 'success'
+order by started_at desc
+</code></pre>
+<p>An old <code>failed</code> row stays after a good rerun. It is history.</p>
+<p><strong>Days without a success.</strong> A day that never ran has no row. So start from the calendar, <code>analytics.dim_dates</code>, and look for days with no good run. We ran this after loading only 1 to 5 January:</p>
+<pre><code class="language-sql">select d.date_day
+from analytics.dim_dates as d
+left join ops.pipeline_runs as r
+  on r.run_day = d.date_day and r.status = 'success'
+where r.run_id is null and d.date_day between '2020-01-01' and '2020-01-12'
+order by d.date_day
+</code></pre>
+<pre><code class="language-text">┌────────────┐
+│  date_day  │
+│    date    │
+├────────────┤
+│ 2020-01-06 │
+│ 2020-01-07 │
+│ 2020-01-08 │
+│ 2020-01-09 │
+│ 2020-01-10 │
+│ 2020-01-11 │
+│ 2020-01-12 │
+└────────────┘
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li>Deleting rows or the warehouse before a rerun. It is not needed.</li>
+<li>Reading <code>success</code> for every day as &ldquo;the numbers are fresh&rdquo; after the build at the end failed.</li>
+<li>Asking &ldquo;which days failed?&rdquo; and missing the days that never ran.</li>
+<li>Starting a stopped backfill from the day after the failed one. The failed day is then missing.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
