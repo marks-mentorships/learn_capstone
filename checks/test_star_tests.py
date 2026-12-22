@@ -1,3 +1,5 @@
+import shutil
+
 import duckdb
 import pytest
 from conftest import DB, dbt, need, seed_raw
@@ -14,21 +16,27 @@ BAD = {
 }
 
 
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    """A warehouse with good data. Building it once keeps the check under a minute."""
+    seed_raw()
+    dbt("run")
+    return shutil.copy2(DB, tmp_path_factory.mktemp("built") / "good.duckdb")
+
+
 def dbt_test():
     return dbt("test", "--select", "dim_listings", "fct_bookings", "--exclude", "assert_revenue_matches_raw", ok=False)
 
 
-def test_good_data_passes():
-    seed_raw()
-    dbt("run")
+def test_good_data_passes(built):
+    shutil.copy2(built, DB)
     done = dbt_test()
     need(done.returncode == 0, "The tests fail on good data, or dbt cannot read _marts.yml. Run dbt test in stack/transform and read the error")
 
 
 @pytest.mark.parametrize("problem", BAD)
-def test_bad_data_is_caught(problem):
-    seed_raw()
-    dbt("run")
+def test_bad_data_is_caught(built, problem):
+    shutil.copy2(built, DB)
     with duckdb.connect(str(DB)) as con:
         con.execute(BAD[problem][1])
     need(dbt_test().returncode != 0, f"No test noticed {problem}")

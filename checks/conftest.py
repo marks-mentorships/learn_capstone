@@ -64,6 +64,7 @@ def need(ok, message: str) -> None:
 
 
 def query(sql: str, db: Path = DB) -> list[tuple]:
+    need(db.exists(), "Nothing was written to the warehouse")
     with duckdb.connect(str(db), read_only=True) as con:
         return con.execute(sql).fetchall()
 
@@ -96,7 +97,7 @@ def dbt(*args: str, ok: bool = True) -> subprocess.CompletedProcess:
     done = run("-m", "dbt.cli.main", "--no-use-colors", *args, cwd=BOX / "transform")
     if ok and done.returncode != 0:
         lines = [ln.partition("  ")[2].strip() for ln in done.stdout.splitlines()]
-        at = next((i for i, ln in enumerate(lines) if "Error" in ln), 0)
+        at = next((i for i, ln in enumerate(lines) if "Error" in ln or "an error" in ln), 0)
         pytest.fail("dbt failed: " + " ".join(" ".join(lines[at:at + 6]).split())[:400])
     return done
 

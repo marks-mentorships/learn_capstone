@@ -7,6 +7,8 @@ test-paths: ["tests"]
 
 flags:
   send_anonymous_usage_stats: false
+  # Run a test only when every model it reads is selected, so an unfinished model cannot fail your build.
+  indirect_selection: cautious
 
 models:
   homestay:

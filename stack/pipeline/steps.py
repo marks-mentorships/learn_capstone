@@ -9,6 +9,7 @@ import argparse
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 from pipeline.config import DB_PATH, STACK_DIR
 
@@ -20,7 +21,7 @@ def run_step(step: str, day: str) -> None:
     commands = {
         "ingest": [sys.executable, "-m", "pipeline.ingest_bookings", "--day", day],
         "load": [sys.executable, "-m", "pipeline.load_snapshots"],
-        "transform": [sys.executable, "-m", "dbt.cli.main", "build"],
+        "transform": [str(Path(sys.executable).with_name("dbt")), "build"],
     }
     env = {**os.environ, "HOMESTAY_DB": str(DB_PATH), "PYTHONPATH": str(STACK_DIR)}
     cwd = STACK_DIR / "transform" if step == "transform" else STACK_DIR

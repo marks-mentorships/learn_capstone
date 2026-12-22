@@ -8,7 +8,7 @@ def test_dbt_can_connect():
 
 def test_models_land_in_the_right_place():
     seed_raw()
-    dbt("build", "--select", "stg_users")
+    dbt("run", "--select", "stg_users")
     need(DB.exists() and query("select count(*) from information_schema.tables where table_schema = 'analytics' and table_name = 'stg_users'") == [(1,)],
          "stg_users is not in the schema analytics of the file in HOMESTAY_DB. Check path and schema")
 

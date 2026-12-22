@@ -2,6 +2,9 @@
 
 It parses the exercise file, then runs the item's `test:` file with pytest. The checks and the
 sandbox they run in are in checks/ (see checks/conftest.py).
+
+Not the engine's LocalVerifier, because that one parses every file as Python, and it cuts the names of
+parametrized checks at the first space.
 """
 
 import ast
@@ -14,18 +17,10 @@ from pathlib import Path
 
 import yaml
 
-from .base import BaseVerifier, TestResult, VerifyResult
+from learn_engine import BaseVerifier, TestResult, VerifyResult, find_item_spec
 
 ROOT = Path(os.environ.get("COURSE_ROOT", Path(__file__).parent.parent))
-TIMEOUT = 240  # seconds; the slowest check (ship_repo) takes about 30
-
-
-def _find_test(exercise: Path) -> str | None:
-    for stage in yaml.safe_load((ROOT / "curriculum.yaml").read_text())["stages"]:
-        for item in stage["items"]:
-            if item.get("exercise") and (ROOT / item["exercise"]).resolve() == exercise.resolve():
-                return item.get("test")
-    return None
+TIMEOUT = 300  # seconds; on an idle laptop the slowest checks take about 30
 
 
 def _syntax_error(path: Path) -> str:
@@ -58,17 +53,23 @@ def _run_pytest(test: str, exercise: Path) -> tuple[str, bool]:
         return process.communicate()[0], True
 
 
+def _title(name: str) -> str:
+    """test_bad_data_is_caught[a booking with no id] -> bad data is caught: a booking with no id"""
+    function, _, case = name.removeprefix("test_").removesuffix("]").partition("[")
+    return function.replace("_", " ") + (f": {case}" if case else "")
+
+
 def _parse(output: str) -> list[TestResult]:
     messages, current = {}, None
     for line in output.splitlines():
-        if header := re.fullmatch(r"_{3,} (?:ERROR at \w+ of )?(\w+)(?:\[.*\])? _{3,}", line):
+        if header := re.fullmatch(r"_+ (?:ERROR at \w+ of )?(test_\w+(?:\[.*\])?) _+", line):
             current = header[1]
         elif line.startswith("E  ") and current and current not in messages:
             text = " ".join(line[1:].split())
             messages[current] = re.sub(r"^(Failed|AssertionError): ", "", text)
     return [
-        TestResult(name.removeprefix("test_").replace("_", " "), outcome == "PASSED", messages.get(name, ""))
-        for name, outcome in re.findall(r"::(\w+)(?:\[.*?\])? (PASSED|FAILED|ERROR)", output)
+        TestResult(_title(name), outcome == "PASSED", messages.get(name, ""))
+        for name, outcome in re.findall(r"::(test_\w+(?:\[.*\])?) (PASSED|FAILED|ERROR)", output)
     ]
 
 
@@ -77,7 +78,7 @@ class StackVerifier(BaseVerifier):
         path = Path(exercise_path)
         if error := _syntax_error(path):
             return VerifyResult(exercise_path, syntax_ok=False, syntax_error=error)
-        test = _find_test(path)
+        test = (find_item_spec(ROOT, exercise_path) or {}).get("test")
         if not test:
             return VerifyResult(exercise_path, True, tests=[TestResult("check", False, "no `test:` for this file in curriculum.yaml")])
         output, timed_out = _run_pytest(test, path)

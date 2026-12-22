@@ -16,7 +16,7 @@ def settings(**env):
 
 def test_defaults():
     kind, db, api = settings()
-    need(db == str(BOX / "warehouse" / "homestay.duckdb"), f"Without HOMESTAY_DB, DB_PATH must be warehouse/homestay.duckdb inside the stack folder. It is {db}")
+    need(db == str(BOX.resolve() / "warehouse" / "homestay.duckdb"), f"Without HOMESTAY_DB, DB_PATH must be warehouse/homestay.duckdb inside the stack folder. It is {db}")
     need(api == "http://127.0.0.1:8765", f"Without HOMESTAY_API, API_URL must be http://127.0.0.1:8765. It is {api}")
 
 

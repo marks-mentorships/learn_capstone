@@ -4,6 +4,13 @@
 # two exercises. `original:` is the untouched scaffold, `test:` is the check that StackVerifier runs,
 # and the finished file is at the same path under solutions/. SPEC.md describes every item.
 
+requires:                 # checked by `capstone-learn doctor`
+  python: "3.12"          # Airflow 3.4.1 does not support 3.15; the repo pins 3.12
+  uv: true
+  docker: false
+  ports: [8765, 8501]     # the booking API and Streamlit; in use while you run them, which is expected
+  commands: [git, curl]
+
 stages:
   - id: stage_0_setup
     title: "Stage 0 — Setup and orientation"
