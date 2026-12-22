@@ -41,6 +41,8 @@ where excluded.updated_at >= b.updated_at
 - `excluded`: the new row, the one that could not be inserted. `b` is the row already in the table.
 - `where ...`: update only when this is true.
 
+`excluded` also has the columns that your insert does not name, with their default value. `raw.bookings` has a column `_loaded_at` with the default `current_timestamp`. So `_loaded_at = excluded._loaded_at` writes the time of this load.
+
 `do nothing` in place of `do update set ...` keeps the first version for ever.
 
 ## The guard against old versions
@@ -136,6 +138,7 @@ So a day is never half loaded.
 - `do nothing`: booking 44 stays pending.
 - No `where` guard: loading an old day again undoes newer data.
 - A column left out of `do update set`: it keeps its old value, with no error.
+- `_loaded_at = current_timestamp` after `do update set`: DuckDB stops with `does not have a column named "current_timestamp"`. It reads the word as a column name here. Write `excluded._loaded_at`.
 - No `commit`: the command prints a count, but nothing is saved.
 - `... homestay.duckdb is open in another program`: close the other program that has the warehouse open.
 

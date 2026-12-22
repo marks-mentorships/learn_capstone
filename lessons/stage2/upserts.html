@@ -66,6 +66,7 @@ where excluded.updated_at &gt;= b.updated_at
 <li><code>excluded</code>: the new row, the one that could not be inserted. <code>b</code> is the row already in the table.</li>
 <li><code>where ...</code>: update only when this is true.</li>
 </ul>
+<p><code>excluded</code> also has the columns that your insert does not name, with their default value. <code>raw.bookings</code> has a column <code>_loaded_at</code> with the default <code>current_timestamp</code>. So <code>_loaded_at = excluded._loaded_at</code> writes the time of this load.</p>
 <p><code>do nothing</code> in place of <code>do update set ...</code> keeps the first version for ever.</p>
 <h2>The guard against old versions</h2>
 <p>Tuan may load 4 January again, for example after a fix. The API then sends booking 44 as <code>pending</code>. Without the <code>where</code> line, this old version overwrites the paid one.</p>
@@ -134,6 +135,7 @@ with duckdb.connect(&quot;tx.duckdb&quot;) as con:
 <li><code>do nothing</code>: booking 44 stays pending.</li>
 <li>No <code>where</code> guard: loading an old day again undoes newer data.</li>
 <li>A column left out of <code>do update set</code>: it keeps its old value, with no error.</li>
+<li><code>_loaded_at = current_timestamp</code> after <code>do update set</code>: DuckDB stops with <code>does not have a column named "current_timestamp"</code>. It reads the word as a column name here. Write <code>excluded._loaded_at</code>.</li>
 <li>No <code>commit</code>: the command prints a count, but nothing is saved.</li>
 <li><code>... homestay.duckdb is open in another program</code>: close the other program that has the warehouse open.</li>
 </ul>

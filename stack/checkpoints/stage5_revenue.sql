@@ -2,7 +2,7 @@
 --
 -- 1. Build and test everything, from stack/transform:   uv run dbt build
 -- 2. Marketing counts paid bookings. Sales counts paid and pending bookings. Both call it revenue.
---    Write one query on analytics.fct_bookings that returns one row with three columns:
+--    Write one query on analytics.fct_bookings that returns one row with three columns in this order:
 --      marketing   the sum of amount for the status paid
 --      sales       the sum of amount for the statuses paid and pending
 --      agreed      the sum of the revenue column

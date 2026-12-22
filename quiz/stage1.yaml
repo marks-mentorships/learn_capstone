@@ -1,4 +1,4 @@
-topic: stage1
+topic: stage_1
 questions:
   - id: stage1_01
     difficulty: easy
@@ -59,12 +59,12 @@ questions:
   - id: stage1_05
     difficulty: medium
     type: multiple_choice
-    prompt: "Bao renames `commission_pct` in the city sheet. Why check the header before loading?"
+    prompt: "Bao renames `commission_pct` in the city sheet. What does checking the header before loading do for you?"
     options:
-      a: "The load stops at once and names the column"
-      b: "DuckDB cannot load a renamed column at all"
-      c: "The check renames the column back for you"
-      d: "The check makes every later load run much faster"
+      a: "It stops the load at once and names the column"
+      b: "It lets DuckDB load a column with a new name"
+      c: "It renames the column back to `commission_pct`"
+      d: "It makes every later load of the sheet run much faster"
     answer: a
     explanation: |
       Without the check the load succeeds, and the problem shows up later, far from its cause. With it, you get an error right away with the column name.

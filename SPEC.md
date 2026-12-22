@@ -423,13 +423,13 @@ Task and scaffold: [`originals/pipeline/upsert_bookings.py`](originals/pipeline/
 
 **Solution outline:** `do update set` for the nine other columns and `_loaded_at`, all from `excluded`, then `where excluded.updated_at >= bookings.updated_at`.
 
-**Check:** New rows are inserted unchanged. A newer version replaces every column (the test changes `check_in`, `nights` and `amount` too, so a forgotten column is named). `_loaded_at` moves. An older version changes nothing.
+**Check:** New rows are inserted unchanged. A newer version replaces every column (the test changes `check_in`, `nights` and `amount` too, so a forgotten column is named). `_loaded_at` moves. A bare `current_timestamp` after `do update set` is a binder error in DuckDB, so it fails with a message that names `excluded._loaded_at`; `now()` passes. An older version changes nothing.
 
 **Why the scaffold fails:** `do nothing` keeps the first version for ever.
 
 **Hints:**
 1. `do nothing` ignores every later version. You want `do update set`, with one line per column.
-2. Each line looks like `status = excluded.status`. List all columns except `booking_id`, and `_loaded_at` too. The check names any column you forgot.
+2. Each line looks like `status = excluded.status`. List all columns except `booking_id`, and `_loaded_at` too: `excluded._loaded_at` is the time of this load. The check names any column you forgot.
 3. After the last column, without a comma: `where excluded.updated_at >= bookings.updated_at`. This is what stops 4 January from undoing 5 January.
 
 ### `ingest_bookings` (exercise): Ingest one day of bookings

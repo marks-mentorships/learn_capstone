@@ -4,7 +4,7 @@
 
 ## Hint 2
 
-Each line looks like `status = excluded.status`. List all columns except `booking_id`, and `_loaded_at` too. The check names any column you forgot.
+Each line looks like `status = excluded.status`. List all columns except `booking_id`, and `_loaded_at` too: `excluded._loaded_at` is the time of this load. The check names any column you forgot.
 
 ## Hint 3
 

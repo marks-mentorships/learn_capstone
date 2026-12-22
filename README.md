@@ -48,7 +48,7 @@ The course runs in one terminal tab. You work in a second one, in `~/learn_capst
 - **Lessons:** press `l` to open the page in your browser. Read it, then press `n`.
 - **Exercises:** each one is a file of the project. Its header tells you what to do. Edit it, then press `v` to check it. `h` shows three hints.
 - **Checkpoints:** most stages end with one. It looks at your real warehouse, not at a copy.
-- **Skip:** `s` skips an exercise you can already do. Later stages need the file, so copy it from `solutions/` to the same path in `stack/`.
+- **Skip:** `s` skips an exercise you can already do. Later stages need the file, so copy it from `solutions/` to the same path in `stack/`. The `Try it` commands use your own warehouse, so also run the commands of a skipped exercise or checkpoint that load or build data.
 
 | Key | Action |
 | --- | --- |
@@ -59,9 +59,10 @@ The course runs in one terminal tab. You work in a second one, in `~/learn_capst
 | `s` | Skip this exercise |
 | `c` | Open the full curriculum in your browser |
 | `x` | Put this exercise's file back to how it was |
+| `r` | Reset progress: start again at the first item. Your files stay as they are |
 | `q` | Quit |
 
-`uv run capstone-learn list` shows every item. `uv run capstone-learn doctor` checks that your computer has what the course needs.
+`uv run capstone-learn list` shows every item with its number. `uv run capstone-learn --go 16` opens the course at item 16. `uv run capstone-learn quiz` asks the questions of all stages, from Stage 0 on; `q` stops it. To take the quiz of one stage again, use `--go` with the number of the last item of that stage and press `n`. `--go` changes where the course continues, so go back to your own item afterwards. `uv run capstone-learn doctor` checks that your computer has what the course needs.
 
 ## Stages
 

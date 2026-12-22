@@ -182,6 +182,7 @@ FAIL: 2/2 test(s) failed. Fix and press v to retry.
 <pre><code class="language-bash">cp ~/learn_capstone/solutions/pipeline/config.py ~/learn_capstone/stack/pipeline/config.py
 </code></pre>
 <p>If you do not, the next checkpoint cannot pass.</p>
+<p><code>v</code> on an exercise works without your earlier files. The <code>Try it</code> commands do not: they use your own files and your own warehouse. So if you skip an exercise or a checkpoint, also run its commands that load or build data.</p>
 <h2>Environment variables with a default</h2>
 <p>An <strong>environment variable</strong> is a named text value that your terminal passes to a program. Python reads them from <code>os.environ</code>. <code>os.environ.get("NAME", "default")</code> gives the value of <code>NAME</code>, or <code>default</code> when <code>NAME</code> is not set.</p>
 <p>Run it twice, the second time with <code>NAME=x</code> in front:</p>

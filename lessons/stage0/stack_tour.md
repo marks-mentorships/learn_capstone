@@ -115,6 +115,8 @@ cp ~/learn_capstone/solutions/pipeline/config.py ~/learn_capstone/stack/pipeline
 
 If you do not, the next checkpoint cannot pass.
 
+`v` on an exercise works without your earlier files. The `Try it` commands do not: they use your own files and your own warehouse. So if you skip an exercise or a checkpoint, also run its commands that load or build data.
+
 ## Environment variables with a default
 
 An **environment variable** is a named text value that your terminal passes to a program. Python reads them from `os.environ`. `os.environ.get("NAME", "default")` gives the value of `NAME`, or `default` when `NAME` is not set.

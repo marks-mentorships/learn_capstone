@@ -1,3 +1,5 @@
+import duckdb
+import pytest
 from conftest import need, query
 from pipeline.upsert_bookings import upsert_bookings
 from pipeline.warehouse import connect
@@ -11,7 +13,12 @@ PAID = {**PENDING, "check_in": "2020-01-21", "nights": 3, "amount": "285.00", "s
 def after(*batches):
     with connect() as con:
         for batch in batches:
-            upsert_bookings(con, batch)
+            try:
+                upsert_bookings(con, batch)
+            except duckdb.BinderException as error:
+                if "current_timestamp" in str(error).lower():
+                    pytest.fail("After `do update set`, DuckDB reads current_timestamp as a column name. Write _loaded_at = excluded._loaded_at")
+                raise
     return query(f"select {', '.join(PENDING)} from raw.bookings order by booking_id")
 
 

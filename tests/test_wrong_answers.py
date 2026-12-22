@@ -17,6 +17,8 @@ CASES = [  # item, what the learner did, text in the solution, their text, shoul
     ("retry_requests", "does not retry a 500", ">= 500", "> 500", False),
     ("retry_requests", "ignores base_delay", "sleep(base_delay *", "sleep(0.5 *", False),
     ("fetch_day", "ignores api_url", "get_page(day, page, api_url)", "get_page(day, page)", False),
+    ("upsert_bookings", "now() for _loaded_at", "excluded._loaded_at", "now()", True),
+    ("upsert_bookings", "current_timestamp for _loaded_at", "excluded._loaded_at", "current_timestamp", False),
     ("stg_listings", "other column order", "    listing_name,\n    city,\n", "    city,\n    listing_name,\n", True),
     ("dim_dates", "Sunday is not a weekend day", ">= 6", "= 6", False),
     ("star_tests", "no not_null on the listing key", "      - name: listing_id\n        data_tests: [unique, not_null]", "      - name: listing_id\n        data_tests: [unique]", False),

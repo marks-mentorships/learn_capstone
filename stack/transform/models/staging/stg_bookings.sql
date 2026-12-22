@@ -10,6 +10,7 @@
 -- in your computer's own zone, and a booking made at 23:00 UTC would move to the next day in Hanoi.
 -- Leave _loaded_at out.
 --
+-- This needs your finished _sources.yml and the bookings from Checkpoint 2 in your warehouse.
 -- Try it, from stack/transform:   uv run dbt build --select stg_bookings
 -- You should see, in the last line:   PASS=1 WARN=0 ERROR=0 SKIP=0 ... TOTAL=1
 
