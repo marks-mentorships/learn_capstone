@@ -1,5 +1,6 @@
 import shutil
 
+import duckdb
 import pytest
 from conftest import BOX, need, query
 from pipeline.load_snapshots import load_snapshots
@@ -12,8 +13,12 @@ def source(tmp_path):
 
 
 def load(source):
-    with connect() as con:
-        return load_snapshots(con, source)
+    try:
+        with connect() as con:
+            return load_snapshots(con, source)
+    except duckdb.Error as error:
+        first = str(error).splitlines()[0]
+        pytest.fail(f"DuckDB could not load the files. city_sheet.csv is separated by semicolons: pass the delimiter to load_csv(). DuckDB said: {first}")
 
 
 def test_all_three_files_load(source):

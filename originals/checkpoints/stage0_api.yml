@@ -9,7 +9,7 @@
 #
 # Replace each null with what you see. Booking 44 is one of the rows in "data".
 #
-# You should see:   each curl prints one line of JSON. Then press v.
+# You should see:   each curl prints JSON. Then press v.
 
 health: null          # the value of "status" from /health
 rows_changed: null    # "total": how many bookings changed that day

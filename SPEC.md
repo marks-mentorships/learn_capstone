@@ -112,7 +112,7 @@ Checkpoints use the learner's own files and warehouse (the `mine` fixture), open
 
 Four checks test the learner's tests: `star_tests` and `revenue_matches_raw` break the data, `dag_test` and `pipeline_tests` break the code, and the learner's test has to notice.
 
-`tests/test_course_walk.py` proves for all 40 exercises, in order, that the untouched scaffold fails and the solution passes, and that the commands in the checkpoint instructions work while later exercises are still unfinished. It takes 5 to 10 minutes. Run it after every change to `originals/`, `solutions/`, `checks/` or `stack/`.
+`tests/test_course_walk.py` proves for all 40 exercises, in order, that the untouched scaffold fails and the solution passes, and that the commands in the checkpoint instructions work while later exercises are still unfinished. It takes about 10 minutes. Run it after every change to `originals/`, `solutions/`, `checks/` or `stack/`.
 
 ## Engine
 
@@ -995,7 +995,7 @@ Task and scaffold: [`originals/checkpoints/stage6_quarter.sql`](originals/checkp
 
 **Diagram:** A time line with ticks at 01:00 on 10, 11 and 12 January, the interval as a band, the run as an arrow at its end, and `ds` pointing at the start. Highlight the band.
 
-**Worked example:** The same run under both schedules, in a table: starts, interval start, `ds`.
+**Worked example:** the same run under `CronDataIntervalTimetable` and under plain `"0 1 * * *"`, in a table: starts, interval start, `ds`. (`"@daily"` ticks at 00:00, not 01:00.)
 
 ### `homestay_dag` (exercise): The daily DAG
 
