@@ -8,6 +8,7 @@
 -- table with an empty region. An inner join would drop it, and its bookings would vanish.
 --
 -- Try it, from stack/transform:   uv run dbt build --select +dim_listings
+-- You should see, in the last line:   PASS=4 WARN=0 ERROR=0 SKIP=0 ... TOTAL=4
 
 select
     listing_id,

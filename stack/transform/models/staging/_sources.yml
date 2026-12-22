@@ -7,6 +7,11 @@
 # pipeline loads: listings, users, city_sheet and bookings. The first one is done.
 #
 # Try it, from stack/transform:   uv run dbt ls --resource-type source
+# You should see, at the end:
+#     source:homestay.raw.bookings
+#     source:homestay.raw.city_sheet
+#     source:homestay.raw.listings
+#     source:homestay.raw.users
 
 version: 2
 

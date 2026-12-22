@@ -11,6 +11,7 @@ The day after "Data through" is the latest run_day with the status success.
 Open the warehouse with connect(read_only=True).
 
 Try it, from the stack folder:   uv run python -c "from dashboard.freshness import freshness; print(freshness())"
+You should see, with the whole quarter loaded:   ('ok', 'Data through 2020-03-31')
 """
 
 from pipeline.warehouse import connect

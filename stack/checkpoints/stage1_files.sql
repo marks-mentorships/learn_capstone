@@ -6,6 +6,7 @@
 --
 -- Run your query, from the stack folder:
 --     uv run python tools/query.py checkpoints/stage1_files.sql
+-- You should see:   a table with two columns and four rows, one per city.
 --
 -- The check looks at your real warehouse, then runs this query on it.
 

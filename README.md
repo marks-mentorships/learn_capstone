@@ -86,13 +86,15 @@ This is the last course of the path. Take the ones you need first:
 
 1. [Terminal](https://github.com/marks-mentorships/learn_terminal)
 2. [Git and GitHub](https://github.com/marks-mentorships/learn_git_github)
-3. [SQL](https://github.com/marks-mentorships/learn_sql)
-4. [Python for data](https://github.com/marks-mentorships/learn_python)
-5. [Docker](https://github.com/marks-mentorships/learn_docker) (this course does not use it, but most jobs do)
-6. The tool courses: [ingestion](https://github.com/marks-mentorships/learn_ingestion), [data modeling](https://github.com/marks-mentorships/learn_data_modeling) and [dashboards](https://github.com/marks-mentorships/learn_dashboards)
+3. SQL
+4. Python for data
+5. Docker (this course does not use it, but most jobs do)
+6. The tool courses: ingestion, data modeling and dashboards
 7. **The capstone**
 
 Steps 1 to 4 are enough to start. The tool courses go deeper into what you meet here.
+
+Also online: [Snowflake](https://github.com/marks-mentorships/learn_snowflake), to run the same ideas in a cloud warehouse, and [AI agents](https://github.com/marks-mentorships/learn_ai_agents). The courses run on [learn_engine](https://github.com/marks-mentorships/learn_engine).
 
 ## For contributors
 

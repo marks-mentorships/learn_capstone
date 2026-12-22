@@ -9,6 +9,9 @@ Your task:
 2. API_URL: read HOMESTAY_API. If it is not set, use "http://127.0.0.1:8765".
 
 Try it, from the stack folder:   uv run python -m pipeline.config
+You should see two lines, with the path of your own folder:
+    warehouse: .../stack/warehouse/homestay.duckdb
+    api:       http://127.0.0.1:8765
 """
 
 import os

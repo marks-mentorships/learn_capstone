@@ -10,6 +10,7 @@ Pass the city as a ? parameter. Never put it into the SQL text yourself.
 Open the warehouse with connect(read_only=True), so an open dashboard cannot change it.
 
 Try it, from the stack folder:   uv run python -c "from dashboard.data import *; print(list_cities(), daily_revenue().revenue.sum())"
+You should see, with the whole quarter loaded:   ['Da Nang', 'Hanoi', 'Hoi An', 'Saigon'] 1200000.0
 """
 
 import pandas as pd

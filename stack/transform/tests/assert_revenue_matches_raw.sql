@@ -11,6 +11,7 @@
 -- comparing with NULL is never true, and the test would pass by accident.
 --
 -- Try it, from stack/transform:   uv run dbt test --select assert_revenue_matches_raw
+-- You should see, in the last line:   PASS=1 WARN=0 ERROR=0 SKIP=0 ... TOTAL=1
 
 select 1 as todo
 from {{ source('raw', 'bookings') }}

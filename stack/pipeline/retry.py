@@ -11,6 +11,10 @@ with_retry(call, ...) runs call() and returns its result. When it raises a tempo
 wait and try again, up to `attempts` tries in total. Wait base_delay seconds after the first
 failure, then twice as long each time (0.5, 1, 2). Wait with sleep(seconds), not time.sleep, so a
 test can pass its own. Raise the error itself when it is not temporary, or after the last try.
+
+Try it, from the stack folder:
+    uv run python -c "import requests; from pipeline.retry import is_temporary; print(is_temporary(requests.Timeout()))"
+You should see:   True
 """
 
 import time

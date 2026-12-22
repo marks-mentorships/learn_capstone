@@ -12,6 +12,8 @@ Rule 3 matters when you load an old day again: booking 44 was pending on 4 Janua
 
 In DuckDB: insert ... on conflict (booking_id) do update set column = excluded.column, ... where ...
 `excluded` is the new row. The row already in the table is `bookings`.
+
+There is nothing to run yet: press v. The next exercise is the first to use this statement.
 """
 
 COLUMNS = ["booking_id", "user_id", "listing_id", "check_in", "nights", "amount",

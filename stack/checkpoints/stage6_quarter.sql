@@ -7,4 +7,5 @@
 --
 -- The three months add up to 1,200,000.00, the number marketing had all along.
 -- Run your query:   uv run python tools/query.py checkpoints/stage6_quarter.sql
+-- You should see:   a table with two columns and three rows, one per month.
 

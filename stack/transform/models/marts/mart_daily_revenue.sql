@@ -11,6 +11,7 @@
 -- One way: cross join dim_dates to the list of cities, then left join the daily sums.
 --
 -- Try it, from stack/transform:   uv run dbt build --select +mart_daily_revenue
+-- You should see, in the last line:   PASS=16 WARN=0 ERROR=0 SKIP=0 ... TOTAL=16
 
 select
     f.created_date as date_day,

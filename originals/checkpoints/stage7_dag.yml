@@ -4,6 +4,7 @@
 # three commands of your DAG in order, with your own files, in a temporary warehouse.
 #
 # Answer these questions about homestay_daily too. Replace each null.
+# There is nothing to run yourself: save your answers and press v.
 
 run_starts_at_2020_01_11_0100:   # the scheduled run that starts on 11 January 2020 at 01:00 UTC
   data_interval_start: null      # "YYYY-MM-DDTHH:MM"

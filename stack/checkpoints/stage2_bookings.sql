@@ -8,4 +8,5 @@
 --    so the answer stays the same when you load more days later.
 --
 -- Run your query:   uv run python tools/query.py checkpoints/stage2_bookings.sql
+-- You should see:   a table with two columns and seven rows, one per day.
 

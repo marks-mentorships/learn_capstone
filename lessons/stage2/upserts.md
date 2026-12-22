@@ -100,7 +100,7 @@ A load is **idempotent** when running it twice leaves the same data as running i
 
 The command still prints `17 bookings changed`. That number is how many bookings the API sent for that day, not how many rows got a new value.
 
-The [ingestion course](https://github.com/marks-mentorships/learn_ingestion) shows dlt, a tool that does this work for you.
+The ingestion course shows dlt, a tool that does this work for you.
 
 ## Fetch first, then open the warehouse
 

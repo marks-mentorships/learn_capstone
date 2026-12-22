@@ -125,7 +125,7 @@ The course runs on `learn_engine`, pinned to the tag `v0.1.1` in `pyproject.toml
 
 ## Public links
 
-Lessons may link only to `https://github.com/marks-mentorships/` plus: `learn_terminal`, `learn_git_github`, `learn_sql`, `learn_python`, `learn_docker`, `learn_ingestion`, `learn_data_modeling`, `learn_dashboards`. On 2026-12-22 only the first two were online. Check the others before this repo goes public.
+Lessons may link only to `https://github.com/marks-mentorships/` plus a public repo. On 2026-12-22 those are `learn_terminal`, `learn_git_github`, `learn_snowflake`, `learn_ai_agents` and `learn_engine`. Name other courses (SQL, Python, Docker, ingestion, data modeling, dashboards) without a link until their repos are public.
 
 ## Stages
 
@@ -204,8 +204,8 @@ Task and scaffold: [`originals/checkpoints/stage0_api.yml`](originals/checkpoint
 
 **Hints:**
 1. The API tab must stay open. If `curl` says `Connection refused`, the API is not running.
-2. `total` and `total_pages` are at the top of the answer, above `data`. Booking 44 is on the last page: change `page=1` in the address.
-3. Ask for `...&page=2` and find `"booking_id": 44`. Copy `user_id`, `listing_id` and `status` from that block. The status is the one at the end of 4 January, before the guest paid.
+2. `total` and `total_pages` are at the top of the answer, above `data`. The list is in `data`, ordered by `booking_id`: look for booking 44 there.
+3. Search the answer for `"booking_id": 44`. It is on page 1. Copy `user_id`, `listing_id` and `status` from that block. The status is the one at the end of 4 January, before the guest paid.
 
 ### Quiz topics for Stage 0
 
@@ -409,7 +409,7 @@ Task and scaffold: [`originals/pipeline/fetch_day.py`](originals/pipeline/fetch_
 
 **Sections:** Bookings change (table of booking 44 on 4 and 5 January) · Append gives two rows for one booking; replace-all needs the whole history every day · Upsert: insert or update by key · `on conflict ... do update` line by line, `excluded` · The guard: loading 4 January again must not undo 5 January · Safe to repeat: the word is **idempotent** · Fetch first, then open the warehouse: DuckDB lets one program write at a time.
 
-**Diagram:** `raw.bookings` before and after the 5 January load: row 44 changes from pending to paid, two new rows appear. A crossed-out arrow shows the old version arriving again. Highlight row 44.
+**Diagram:** `raw.bookings` before and after the 5 January load: row 44 changes from pending to paid, two new rows appear (the drawing shows two; the 5 January load adds 20 bookings after 4 January). A crossed-out arrow shows the old version arriving again. Highlight row 44.
 
 **Worked example:** A three-column table with one row, an upsert with an older `updated_at` (nothing changes) and one with a newer (the row changes).
 
@@ -571,6 +571,8 @@ Task and scaffold: [`originals/transform/models/staging/stg_cities.sql`](origina
 **Goal:** Turn a sheet kept by hand into one clean row per city.
 
 **Task in short:** Fix the typo, the space and the decimal commas, and return each city once.
+
+DuckDB guesses VARCHAR for `commission_pct`, so a guessed load keeps `12,5`. Only an explicit numeric type or cast loses it or stops.
 
 **Solution outline:** `select distinct` over `case trim(city) when 'Hanio' then 'Hanoi' else trim(city) end`, `region`, and `cast(replace(commission_pct, ',', '.') as decimal(4, 1))`.
 
@@ -752,7 +754,7 @@ Task and scaffold: [`originals/checkpoints/stage4_star.sql`](originals/checkpoin
 
 **Goal:** The learner can choose a data test for a rule and read its result.
 
-**Sections:** A data test is a query that returns bad rows · The four built-in tests, each with the mistake it catches in this project · `unique` alone lets empty values through, so keys need `not_null` too · `dbt build` runs a model's tests right after it, and skips what depends on a failed test · Tests on data and tests on code (Stage 9) answer different questions · `data_tests:` and `arguments:` in YAML.
+**Sections:** A data test is a query that returns bad rows · The four built-in tests, each with the mistake it catches in this project · `unique` alone lets empty values through, so keys need `not_null` too · `dbt build` runs a model's tests before it builds what depends on the model, and skips that if a test fails · Tests on data and tests on code (Stage 9) answer different questions · `data_tests:` and `arguments:` in YAML.
 
 **Diagram:** `raw` to staging to star to mart, with a gate after the star. A bad row stops at the gate and the mart keeps yesterday's numbers. Highlight the gate.
 
@@ -764,7 +766,7 @@ Task and scaffold: [`originals/transform/models/marts/_marts.yml`](originals/tra
 
 **Goal:** Protect the star schema with the four built-in tests.
 
-**Task in short:** Add eight tests to `_marts.yml` (the scaffold has one).
+**Task in short:** Add seven tests to `_marts.yml` (the scaffold has one of the eight).
 
 **Solution outline:** `data_tests: [unique, not_null]` on both keys, `not_null` on `region` and `fct_bookings.listing_id`, `relationships` and `accepted_values` with `arguments:`.
 
@@ -917,7 +919,7 @@ Task and scaffold: [`originals/pipeline/run_daily.py`](originals/pipeline/run_da
 
 **Sections:** Why reruns are safe here (window, upsert, snapshots, tables rebuilt) · Rerun one day: the same command again · Backfill: many days, oldest first, models once at the end · If a backfill stops, start it again from the day that failed · Three queries on `ops.pipeline_runs` for the morning: the last run, failed days, days without a success.
 
-**Diagram:** A calendar strip from 1 to 10 January: green days, a red 6 January, and empty days after it. Highlight the command that starts again at 6 January.
+**Diagram:** A calendar strip from 1 to 10 January: check marks, a blue cross on 6 January, and empty days after it. Highlight the command that starts again at 6 January.
 
 **Worked example:** `select run_day, status, error from ops.pipeline_runs order by started_at desc limit 5` after a run with the API stopped and a second run with it on.
 
@@ -1185,9 +1187,9 @@ Task and scaffold: [`originals/checkpoints/stage8_dashboard.yml`](originals/chec
 
 **Sections:** "It works on my laptop" · Three kinds of tests in this project: checks on data (dbt), on the DAG file, and on the whole pipeline · A test on a temporary warehouse: what the `stack` fixture in `tests/conftest.py` does · A test must be able to fail · GitHub Actions: a workflow, triggers, a job, steps · The machine starts empty: get the code, get uv, install, lint, test · Why versions are pinned · `ruff check` in one line.
 
-**Diagram:** A pull request, a clean machine that runs the six steps, and a red cross on step 6 that stops the merge. Highlight the red cross.
+**Diagram:** A pull request, a clean machine that runs the six steps, and a red cross on step 6. Highlight the red cross. A red cross stops a merge only when a rule on `main` requires the check.
 
-**Worked example:** The path of a bug: somebody changes `where f.status = 'paid'`, and the test that turns red.
+**Worked example:** The path of a bug: somebody drops the `p.city = c.city` join, and the dbt test inside `run_day` turns red. Removing `where f.status = 'paid'` turns no test red: revenue stays, only `paid_bookings` changes.
 
 ### `pipeline_tests` (exercise): Test the pipeline from end to end
 

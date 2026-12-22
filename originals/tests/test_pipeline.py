@@ -15,6 +15,7 @@ The check runs your tests against a good stack, where they must pass, and agains
 where the right test must fail.
 
 Try it, from the stack folder:   uv run pytest tests/test_pipeline.py
+You should see:   2 passed
 """
 
 

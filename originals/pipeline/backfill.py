@@ -12,6 +12,7 @@ Your task: finish backfill(). It must
 
 The API must be running in another tab.
 Try it, from the stack folder:   uv run python -m pipeline.backfill --from 2020-01-01 --to 2020-01-10
+You should see:   one line per day, then the output of dbt, and last:   10 days loaded
 """
 
 import argparse

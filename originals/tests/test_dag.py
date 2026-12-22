@@ -14,6 +14,7 @@ The check runs your test against a good DAG, where it must pass, and against thr
 where it must fail.
 
 Try it, from the stack folder:   uv run pytest tests/test_dag.py
+You should see:   1 passed
 """
 
 from pathlib import Path

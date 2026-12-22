@@ -129,6 +129,6 @@ f"${total:,.0f}"    # '$1,234,568'
 - **Building SQL with an f-string.** Use `?` and a list.
 - **Running `python dashboard/app.py`.** That does not open a page. Use `uv run streamlit run dashboard/app.py`.
 
-To learn more about dashboards, see [learn_dashboards](https://github.com/marks-mentorships/learn_dashboards).
+To learn more about dashboards, take the dashboards course.
 
 Press `n` and do the exercise.

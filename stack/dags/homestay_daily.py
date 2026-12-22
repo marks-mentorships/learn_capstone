@@ -14,6 +14,7 @@ Your task: finish the DAG homestay_daily.
 
 Try it, from the stack folder:   uv run python dags/homestay_daily.py
 A traceback means the file has a mistake. A warning about the locale does no harm.
+You should see:   no output, or only that warning.
 """
 
 from datetime import timedelta

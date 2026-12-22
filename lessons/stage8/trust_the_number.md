@@ -37,6 +37,8 @@ So `max(date_day)` in the mart says `2020-03-31`, although nothing was loaded fo
 
 The pipeline already writes what happened in `ops.pipeline_runs`, the **run log**. Read that instead.
 
+The log has one limit. A backfill logs only the ingest of each day. If the `load` or dbt step at its end fails, the days still say `success`. So read the end of every backfill's output.
+
 ## The run log after a failed 31 March
 
 The newest run comes first. Your own log looks different, because your dates and results are your own:

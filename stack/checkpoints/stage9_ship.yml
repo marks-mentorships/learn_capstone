@@ -10,7 +10,8 @@
 #      git commit -m "Homestay analytics stack"
 # 3. Write the folder of the new repo below. ~ works.
 #
-# The check clones your repo into a temporary folder, as GitHub would, and runs the commands of
-# your CI workflow there: ruff check, then pytest. It takes about half a minute.
+# The check clones your repo into a temporary folder, as GitHub would, and runs ruff check and
+# pytest there with the course's Python. It does not install requirements.txt: only your
+# workflow on GitHub proves that. It takes about half a minute.
 
 repo: null

@@ -126,7 +126,7 @@ Style:
 
 - Hand-drawn rough.js lines in ink on white. All text in the handwriting font.
 - 2000 wide, 900 to 1200 high. The page shows it about 812 wide, so text is 34 or bigger, code 36 to 44.
-- At most one violet `highlight()`, behind the point of the picture. Call it before the ink on top of it.
+- At most one violet `highlight()` (`raw_layer` has two: the same value on both sides), behind the point of the picture. Call it before the ink on top of it.
 - At most one `BLUE` accent. Everything else is ink or grey.
 - Real data, not icons: the project's own rows, table names and numbers. No logos; write the tool's name.
 - `signature()` last, with nothing over it in the bottom right corner.

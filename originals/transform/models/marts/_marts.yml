@@ -16,6 +16,7 @@
 #           field: listing_id
 #
 # Try it, from stack/transform:   uv run dbt test --select dim_listings fct_bookings
+# You should see, in the last line:   PASS=8 WARN=0 ERROR=0 SKIP=0 ... TOTAL=8
 
 version: 2
 

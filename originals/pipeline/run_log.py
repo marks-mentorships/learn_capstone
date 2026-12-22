@@ -8,6 +8,8 @@ Your task: finish record_run(), used as `with record_run(day):` around the work.
 2. If the work raises an error: call finish(run_id, "failed", str(error)) and raise the error again.
 3. If the work ends: call finish(run_id, "success").
 Close the warehouse before the `yield`. The work needs to write to the same file, from another process.
+
+There is nothing to run yet: press v. The next exercise is the first to use record_run().
 """
 
 import uuid

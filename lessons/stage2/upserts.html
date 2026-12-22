@@ -108,7 +108,7 @@ newer row:   [(44, 'refunded', '2020-01-06')]
 <h2>Safe to repeat</h2>
 <p>A load is <strong>idempotent</strong> when running it twice leaves the same data as running it once. With the upsert and the guard, you can run any day again. After the first week is loaded, loading 4 January again adds no rows and keeps booking 44 paid. Only <code>_loaded_at</code> can move, because it records when the row was last written.</p>
 <p>The command still prints <code>17 bookings changed</code>. That number is how many bookings the API sent for that day, not how many rows got a new value.</p>
-<p>The <a href="https://github.com/marks-mentorships/learn_ingestion">ingestion course</a> shows dlt, a tool that does this work for you.</p>
+<p>The ingestion course shows dlt, a tool that does this work for you.</p>
 <h2>Fetch first, then open the warehouse</h2>
 <p>A DuckDB file lets one program write at a time. A download can be slow. So fetch all the rows first, then open the file, save and close.</p>
 <p>A <strong>transaction</strong> is a group of changes that are saved together or not at all. <code>begin</code> starts it and <code>commit</code> saves it. If the program stops before <code>commit</code>, nothing of the group is saved:</p>

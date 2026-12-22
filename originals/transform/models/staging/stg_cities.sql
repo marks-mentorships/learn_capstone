@@ -10,6 +10,7 @@
 -- Hanoi must appear once. If it stays twice, every Hanoi listing is counted twice in Stage 4.
 --
 -- Try it, from stack/transform:   uv run dbt build --select stg_cities
+-- You should see, in the last line:   PASS=1 WARN=0 ERROR=0 SKIP=0 ... TOTAL=1
 
 select
     city,

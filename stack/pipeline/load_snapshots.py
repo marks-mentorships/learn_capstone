@@ -11,6 +11,10 @@ Do it all inside one transaction: con.execute("begin") first, "commit" at the en
 "rollback" plus `raise` if anything goes wrong. Return the row count per table as a dict.
 
 Try it, from the stack folder:   uv run python -m pipeline.load_snapshots
+You should see:
+    raw.listings: 120 rows
+    raw.users: 1500 rows
+    raw.city_sheet: 6 rows
 """
 
 from pipeline.check_columns import check_columns

@@ -12,6 +12,7 @@
 -- writes the rule again.
 --
 -- Try it, from stack/transform:   uv run dbt build --select +fct_bookings
+-- You should see, in the last line:   PASS=2 WARN=0 ERROR=0 SKIP=0 ... TOTAL=2
 
 select
     booking_id,

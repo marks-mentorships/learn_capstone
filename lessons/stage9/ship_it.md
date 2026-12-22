@@ -106,8 +106,10 @@ Keep it short, in this order:
 ## Where to go next
 
 - [Terminal](https://github.com/marks-mentorships/learn_terminal) and [Git and GitHub](https://github.com/marks-mentorships/learn_git_github), for the daily tools.
-- [Data modeling](https://github.com/marks-mentorships/learn_data_modeling), for the star schema in depth.
-- [Ingestion](https://github.com/marks-mentorships/learn_ingestion), [Docker](https://github.com/marks-mentorships/learn_docker) and [Dashboards](https://github.com/marks-mentorships/learn_dashboards).
+- [Snowflake](https://github.com/marks-mentorships/learn_snowflake), to run the same ideas in a cloud warehouse.
+- [AI agents](https://github.com/marks-mentorships/learn_ai_agents), when you want to build with language models.
+- The data modeling course, for the star schema in depth.
+- The ingestion, Docker and dashboards courses.
 
 ## Common mistakes
 

@@ -11,6 +11,8 @@ Your task: finish check_columns(). It must
 
 Try it, from the stack folder:
     uv run python -c "from pathlib import Path; from pipeline.check_columns import check_columns; check_columns(Path('source/users.csv'), ['user_id', 'email'])"
+You should see, at the end of a traceback:
+    ValueError: users.csv: missing columns ['email'], unexpected columns ['username', 'country', 'signed_up_on']
 """
 
 import csv

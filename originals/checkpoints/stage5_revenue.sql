@@ -8,4 +8,5 @@
 --      agreed      the sum of the revenue column
 --
 -- Run your query, from the stack folder:   uv run python tools/query.py checkpoints/stage5_revenue.sql
+-- You should see:   a table with three columns and one row. marketing and agreed are equal.
 

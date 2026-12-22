@@ -128,12 +128,12 @@ The city sheet is made by hand. It also has a row for `Hanio`, a typing mistake,
 
 ## What you need to know first
 
-You need to do four things already. Each link is a course that teaches it:
+You need to do four things already. A course teaches each one:
 
 - Use a terminal: [learn_terminal](https://github.com/marks-mentorships/learn_terminal).
 - Commit with Git: [learn_git_github](https://github.com/marks-mentorships/learn_git_github).
-- Write a `select` with a join: [learn_sql](https://github.com/marks-mentorships/learn_sql).
-- Read a short Python function: [learn_python](https://github.com/marks-mentorships/learn_python).
+- Write a `select` with a join: the SQL course.
+- Read a short Python function: the Python course.
 
 You do not need to know DuckDB, dbt, Airflow or Streamlit. This course teaches what the project needs.
 

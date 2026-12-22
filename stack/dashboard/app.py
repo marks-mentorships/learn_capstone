@@ -14,6 +14,8 @@ Your task, below the title:
    day. The words "revenue" and "paid" must be in it.
 
 Try it, from the stack folder:   uv run streamlit run dashboard/app.py
+You should see:   the page at http://localhost:8501, with Revenue $1,200,000 and Paid bookings 4,779.
+Stop it with Ctrl+C.
 """
 
 import sys

@@ -13,6 +13,8 @@
 #
 # Try it:   cd transform   then   uv run dbt debug
 # You should see:   All checks passed!
+# It says that even before you edit the file. So also read the lines above it: path: must end in
+# homestay.duckdb, not :memory:, and schema: must be analytics.
 
 homestay:
   target: dev

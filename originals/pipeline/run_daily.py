@@ -9,6 +9,11 @@ is not 0. A scheduler reads the exit code, not your messages. sys.exit("message"
 
 The API must be running in another tab.
 Try it, from the stack folder:   uv run python -m pipeline.run_daily --day 2020-01-08
+You should see first:
+    [2020-01-08] ingest
+    2020-01-08: 26 bookings changed
+    [2020-01-08] load
+Then the output of dbt. Its last line has PASS=18 and ERROR=0.
 """
 
 import argparse

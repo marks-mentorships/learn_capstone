@@ -12,5 +12,6 @@
 -- into rows. Look at date_trunc, dayname and isodow (Monday is 1, Sunday is 7).
 --
 -- Try it, from stack/transform:   uv run dbt build --select dim_dates
+-- You should see, in the last line:   PASS=1 WARN=0 ERROR=0 SKIP=0 ... TOTAL=1
 
 select cast(unnest(range(date '2020-01-01', date '2020-01-08', interval 1 day)) as date) as date_day

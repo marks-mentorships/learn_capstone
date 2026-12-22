@@ -6,4 +6,5 @@
 --    city, commission_pct, listings.
 --
 -- Run your query, from the stack folder:   uv run python tools/query.py checkpoints/stage3_staging.sql
+-- You should see:   a table with three columns and four rows, one per city.
 

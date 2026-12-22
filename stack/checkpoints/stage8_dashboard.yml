@@ -2,6 +2,7 @@
 #
 # 1. Start your dashboard, from the stack folder:   uv run streamlit run dashboard/app.py
 # 2. Choose Hanoi and read the page. Replace each null.
+#    You should see:   the two numbers and the chart change when you choose Hanoi.
 #
 # The check opens your own dashboard on your own warehouse, so the whole quarter from Checkpoint 6
 # must be loaded.
