@@ -13,7 +13,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <body>
 <h1>Loading again without breaking anything</h1>
 <h2>Runs fail halfway</h2>
-<p>A file is cut off, or a column is renamed, and the load stops in the middle. Somebody fixes the file and runs the load again. A load must be safe to run a second time.</p>
+<p>A file is cut off, or a column is renamed, and the load stops in the middle. Tuan fixes the file and runs the load again. A load must be safe to run a second time.</p>
 <h2>Snapshot files: replace the whole table</h2>
 <p>A <strong>snapshot</strong> file holds everything as it is now, not only what changed. All three files are snapshots. So each load <strong>replaces</strong> the table:</p>
 <pre><code class="language-sql">create or replace table raw.listings as
@@ -21,7 +21,7 @@ select ...
 </code></pre>
 <p>Run it once or ten times: <code>raw.listings</code> has 120 rows. If you appended instead, the second run would give you 240.</p>
 <h2>Half-updated is worse than old</h2>
-<p>Suppose the new files are broken: <code>listings.csv</code> is cut to 10 rows, and <code>city_sheet.csv</code> has lost the column <code>commission_pct</code>. You load the three files one by one, checking each one just before its load. This is the result, from a test on a copy of the warehouse:</p>
+<p>Suppose the new files are broken: <code>listings.csv</code> is cut to 10 rows, and <code>city_sheet.csv</code> has lost the column <code>commission_pct</code>. You load the three files one by one, checking each one just before its load. This is the result, from a test on a throwaway database in memory:</p>
 <pre><code>no transaction
   before: {'listings': 120, 'users': 1500, 'city_sheet': 6}
   error:  city_sheet.csv: missing columns ['commission_pct'], unexpected columns []
@@ -31,7 +31,7 @@ one transaction
   error:  city_sheet.csv: missing columns ['commission_pct'], unexpected columns []
   after:  {'listings': 120, 'users': 1500, 'city_sheet': 6}
 </code></pre>
-<p>Look at the first <code>after</code> line. The error was about the sheet, but <code>listings</code> now has 10 rows instead of 120. A report that counts listings runs without any error and shows the wrong number.</p>
+<p>Look at the first <code>after</code> line. The error was about the sheet, but <code>listings</code> now has 10 rows instead of 120. Linh&rsquo;s report that counts listings runs without any error and shows the wrong number.</p>
 <p>With the old data, the numbers are a day late but they agree with each other. With mixed data, they are wrong.</p>
 <p><img alt="Two timelines of the same broken load. Without a transaction, listings and users are new and the city sheet is old. With one transaction, all three stay old." src="../../images/stage1/safe_reloads/01_half_updated.png" /></p>
 <h2>Transactions</h2>
@@ -99,6 +99,14 @@ con.execute(&quot;commit&quot;)
 <h2>Raise errors, do not print them</h2>
 <p><code>print("something is wrong")</code> lets the program go on. It ends as a success, and the next step uses bad data.</p>
 <p><code>raise</code> stops the program with an error. Whatever runs your load can see that it failed. The bare <code>raise</code> in <code>except</code> passes on the same error after the rollback.</p>
+<h2>Load all three</h2>
+<p>After you finish <code>load_snapshots</code>, run it from the <code>stack</code> folder:</p>
+<pre><code class="language-bash">uv run python -m pipeline.load_snapshots
+</code></pre>
+<pre><code>raw.listings: 120 rows
+raw.users: 1500 rows
+raw.city_sheet: 6 rows
+</code></pre>
 <h2>The checkpoint</h2>
 <p>The stage ends with a <strong>checkpoint</strong>: you run your own pipeline on your own warehouse. Then you write one query, and run it like this, from the <code>stack</code> folder:</p>
 <pre><code class="language-bash">uv run python tools/query.py checkpoints/stage1_files.sql
@@ -106,9 +114,9 @@ con.execute(&quot;commit&quot;)
 <p><code>tools/query.py</code> is given. It runs the SQL file on the warehouse, read-only, and prints the result.</p>
 <h2>Common mistakes</h2>
 <ul>
-<li><strong><code>begin</code> without <code>rollback</code>.</strong> You must undo the changes when something fails.</li>
+<li><strong><code>begin</code> without <code>rollback</code>.</strong> The same connection still sees the half-done load, and a new <code>begin</code> fails with <code>cannot start a transaction within a transaction</code>. Closing the connection throws the changes away, but do not rely on that.</li>
 <li><strong><code>except</code> without <code>raise</code>.</strong> The error disappears and the run looks fine.</li>
-<li><strong><code>commit</code> inside the loop.</strong> Each file is then saved on its own, and you are back to mixed data.</li>
+<li><strong><code>commit</code> inside the loop.</strong> The first <code>commit</code> ends the transaction. The other files are then saved one by one, so a broken file leaves mixed data. You also get <code>cannot rollback - no transaction is active</code>.</li>
 <li><strong>No delimiter.</strong> The city sheet needs <code>;</code>, in the column check and in the load.</li>
 </ul>
 <p>Press <code>n</code> and do the exercise.</p>

@@ -1,6 +1,6 @@
 # The raw layer
 
-The company gave you three files. In this stage you copy them into the warehouse.
+Tuan gave you three files. In this stage you copy them into the warehouse.
 
 The first copy is called the **raw layer**: the data exactly as it arrived, typos included. You clean it later.
 
@@ -37,7 +37,7 @@ A **schema** is a named group of tables inside the database. You write `raw.city
 
 This order is called **ELT**: extract, load, transform. You load the data into the warehouse, then transform it there with SQL.
 
-If a cleaning rule turns out to be wrong, the original value is still in `raw`. You fix the rule and run it again. You do not have to ask anyone for the file.
+If a cleaning rule turns out to be wrong, the original value is still in `raw`. You fix the rule and run it again. You do not have to ask Tuan for the file again.
 
 ## Why every raw column is text
 
@@ -67,7 +67,7 @@ The file says `104.00`. The table says `104.0`, because the value is now a numbe
 
 A guess also depends on what is in the file today. Tomorrow's file can lead to a different type.
 
-Now look at the city sheet. Somebody typed one commission as `12,5`, with a comma. DuckDB guesses text for this column, so the value survives. But suppose you decide the type yourself and ask for a number. Run this from the `stack` folder:
+Now look at the city sheet. One commission in the sheet is typed as `12,5`, with a comma. DuckDB guesses text for this column, so the value survives. But suppose you decide the type yourself and ask for a number. Run this from the `stack` folder:
 
 ```bash
 uv run python -c "import duckdb; duckdb.sql(\"select try_cast('12,5' as decimal(4, 1)) as commission\").show()"
@@ -101,7 +101,7 @@ from ...
 
 ## Files change shape
 
-Someone renames `commission_pct` in the sheet. A load still succeeds, and the column you expect is gone. So read the header, the first line of the file, **before** you load. Stop if a name is missing or new.
+Bao renames `commission_pct` in the sheet. A load still succeeds, and the column you expect is gone. So read the header, the first line of the file, **before** you load. Stop if a name is missing or new.
 
 The exercise `check_columns` does this. When it finds a problem, it raises an error like this one:
 

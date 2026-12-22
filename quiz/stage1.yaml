@@ -59,7 +59,7 @@ questions:
   - id: stage1_05
     difficulty: medium
     type: multiple_choice
-    prompt: "Someone renames `commission_pct` in the city sheet. Why check the header before loading?"
+    prompt: "Bao renames `commission_pct` in the city sheet. Why check the header before loading?"
     options:
       a: "The load stops at once and names the column"
       b: "DuckDB cannot load a renamed column at all"

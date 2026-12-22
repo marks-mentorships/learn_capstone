@@ -2,7 +2,7 @@
 
 ## Runs fail halfway
 
-A file is cut off, or a column is renamed, and the load stops in the middle. Somebody fixes the file and runs the load again. A load must be safe to run a second time.
+A file is cut off, or a column is renamed, and the load stops in the middle. Tuan fixes the file and runs the load again. A load must be safe to run a second time.
 
 ## Snapshot files: replace the whole table
 
@@ -17,7 +17,7 @@ Run it once or ten times: `raw.listings` has 120 rows. If you appended instead, 
 
 ## Half-updated is worse than old
 
-Suppose the new files are broken: `listings.csv` is cut to 10 rows, and `city_sheet.csv` has lost the column `commission_pct`. You load the three files one by one, checking each one just before its load. This is the result, from a test on a copy of the warehouse:
+Suppose the new files are broken: `listings.csv` is cut to 10 rows, and `city_sheet.csv` has lost the column `commission_pct`. You load the three files one by one, checking each one just before its load. This is the result, from a test on a throwaway database in memory:
 
 ```
 no transaction
@@ -30,7 +30,7 @@ one transaction
   after:  {'listings': 120, 'users': 1500, 'city_sheet': 6}
 ```
 
-Look at the first `after` line. The error was about the sheet, but `listings` now has 10 rows instead of 120. A report that counts listings runs without any error and shows the wrong number.
+Look at the first `after` line. The error was about the sheet, but `listings` now has 10 rows instead of 120. Linh's report that counts listings runs without any error and shows the wrong number.
 
 With the old data, the numbers are a day late but they agree with each other. With mixed data, they are wrong.
 
@@ -105,6 +105,20 @@ Count the rows after each load. If the count is 0, raise an error. The transacti
 
 `raise` stops the program with an error. Whatever runs your load can see that it failed. The bare `raise` in `except` passes on the same error after the rollback.
 
+## Load all three
+
+After you finish `load_snapshots`, run it from the `stack` folder:
+
+```bash
+uv run python -m pipeline.load_snapshots
+```
+
+```
+raw.listings: 120 rows
+raw.users: 1500 rows
+raw.city_sheet: 6 rows
+```
+
 ## The checkpoint
 
 The stage ends with a **checkpoint**: you run your own pipeline on your own warehouse. Then you write one query, and run it like this, from the `stack` folder:
@@ -117,9 +131,9 @@ uv run python tools/query.py checkpoints/stage1_files.sql
 
 ## Common mistakes
 
-- **`begin` without `rollback`.** You must undo the changes when something fails.
+- **`begin` without `rollback`.** The same connection still sees the half-done load, and a new `begin` fails with `cannot start a transaction within a transaction`. Closing the connection throws the changes away, but do not rely on that.
 - **`except` without `raise`.** The error disappears and the run looks fine.
-- **`commit` inside the loop.** Each file is then saved on its own, and you are back to mixed data.
+- **`commit` inside the loop.** The first `commit` ends the transaction. The other files are then saved one by one, so a broken file leaves mixed data. You also get `cannot rollback - no transaction is active`.
 - **No delimiter.** The city sheet needs `;`, in the column check and in the load.
 
 Press `n` and do the exercise.
