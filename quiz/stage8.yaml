@@ -1,0 +1,113 @@
+topic: stage8_dashboard
+questions:
+  - id: stage8_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A reader changes the City filter on a Streamlit page. What runs again?"
+    options:
+      a: "The whole script, from the first line to the last"
+      b: "Only the lines below the line with `st.selectbox`"
+      c: "Only a function that Streamlit links to the filter"
+      d: "Nothing, the browser filters the rows it already has"
+    answer: a
+    explanation: |
+      Streamlit runs the whole script again from the top. `st.selectbox` returns the new choice on that run.
+    related_item: dashboard_minimum
+
+  - id: stage8_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why does the dashboard read `mart_daily_revenue` instead of working out revenue from the bookings?"
+    options:
+      a: "Streamlit cannot draw a chart from a table of single bookings"
+      b: "One shared definition means the page cannot drift from the mart"
+      c: "A read-only connection is only allowed to open the mart tables"
+      d: "The mart refreshes itself each time somebody opens the dashboard"
+    answer: b
+    explanation: |
+      With a second formula in the page, the two numbers can differ one day. The mart is not refreshed by opening the page. The pipeline builds it.
+    related_item: trust_the_number
+
+  - id: stage8_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "The dashboard holds a read-only connection open. What happens when the pipeline tries to write to the same DuckDB file?"
+    options:
+      a: "It writes, and the dashboard sees the new rows at once"
+      b: "It writes to a copy of the file and merges it later"
+      c: "It fails with an error that says the file is in use"
+      d: "It closes the dashboard's connection and then writes"
+    answer: c
+    explanation: |
+      Across programs a DuckDB file has one writer or many readers, never both. This is why the dashboard opens, reads and closes the file for each query.
+    related_item: dashboard_data
+
+  - id: stage8_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What can two programs do with one DuckDB file when both use `read_only=True`?"
+    options:
+      a: "Only the one that opened it first can read it"
+      b: "Both can write, one row at a time"
+      c: "Neither can open it until the other stops"
+      d: "Both can read it at the same time"
+    answer: d
+    explanation: |
+      Several readers can share the file. A read-only connection cannot write.
+    related_item: dashboard_minimum
+
+  - id: stage8_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why does `daily_revenue` pass the city as a `?` parameter?"
+    options:
+      a: "The value stays data and is never run as SQL"
+      b: "The query then returns the cities in alphabetical order"
+      c: "DuckDB cannot compare a column with text written into the SQL"
+      d: "It keeps the connection open for the next filter change"
+    answer: a
+    explanation: |
+      A filter is input from a user. Text such as `x' or '1'='1` pasted into the SQL changes what the query does. As a parameter it is only a city name that does not exist.
+    related_item: dashboard_data
+
+  - id: stage8_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "The data is loaded through 30 March. The run for 31 March failed. What should the page do?"
+    options:
+      a: "Show no numbers at all until a later run for 31 March succeeds"
+      b: "Keep the old numbers and warn that the last run did not finish"
+      c: "Show $0 for every day of the quarter, so nobody uses them"
+      d: "Show the old numbers as before, with no message"
+    answer: b
+    explanation: |
+      The numbers through 30 March are still right for what they cover. The reader must know that they stop there.
+    related_item: freshness
+
+  - id: stage8_07
+    difficulty: hard
+    type: multiple_choice
+    prompt: "All days through 31 March are loaded. Then somebody loads 10 January again, and it succeeds. What does the page say?"
+    options:
+      a: "Data through 2020-01-10"
+      b: "No successful run yet"
+      c: "Data through 2020-03-31"
+      d: "Data through today's date"
+    answer: c
+    explanation: |
+      `Data through` is the latest `run_day` with the status success. Loading an old day does not move it back.
+    related_item: freshness
+
+  - id: stage8_08
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A page shows `$1,200,000` and nothing else. What does a reader still need?"
+    options:
+      a: "The SQL query that produced the number"
+      b: "A second chart with the same total in another colour"
+      c: "What it counts, and through which day the data goes"
+      d: "The name of the database file it was read from"
+    answer: c
+    explanation: |
+      Without the definition and the date, a reader cannot tell what the number means or how old it is.
+    related_item: trust_the_number

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The Streamlit you need for this project</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>The Streamlit you need for this project</h1>
+<p>Hoa (marketing) and Bao (sales) will not write SQL. They need a page. <strong>Streamlit</strong> is a Python library that turns a Python file into a web page. This lesson covers only what your dashboard uses.</p>
+<h2>A page is a script</h2>
+<p>A Streamlit page is a normal Python file. Streamlit runs it from the top to the bottom and draws what it meets.</p>
+<p>When somebody changes a filter, Streamlit <strong>runs the whole script again from the top</strong>. It does not call one small function for the filter. The filter simply returns the new choice on this run.</p>
+<p><img alt="On the left a browser page with a City filter set to Hanoi and the number 46 listings. On the right the script. A blue arrow goes from the filter back to line 1 of the script, with the words runs again from the top highlighted." src="../../images/stage8/dashboard_minimum/01_rerun.png" /></p>
+<p>So a normal variable does not remember anything between two runs. Every run reads the data again.</p>
+<h2>A page with one filter</h2>
+<p>This example counts listings in one city. It is not one of your exercises. Make the file <code>dashboard/try_it.py</code> inside the <code>stack</code> folder:</p>
+<pre><code class="language-python">import sys
+from pathlib import Path
+
+import streamlit as st
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from pipeline.warehouse import connect
+
+print(&quot;the script runs from the top&quot;)
+city = st.selectbox(&quot;City&quot;, [&quot;Da Nang&quot;, &quot;Hanoi&quot;, &quot;Hoi An&quot;, &quot;Saigon&quot;])
+with connect(read_only=True) as con:
+    count = con.execute(&quot;select count(*) from analytics.dim_listings where city = ?&quot;, [city]).fetchone()[0]
+st.metric(&quot;Listings&quot;, count)
+</code></pre>
+<p>The <code>sys.path</code> line lets a file in <code>dashboard/</code> import from <code>pipeline/</code>. Run it from the <code>stack</code> folder:</p>
+<pre><code class="language-bash">uv run streamlit run dashboard/try_it.py
+</code></pre>
+<p>Streamlit prints an address such as <code>http://localhost:8501</code> and usually opens your browser.</p>
+<p><strong>WSL:</strong> if no browser opens, copy the address into your Windows browser.</p>
+<p>The page shows <code>25</code> for Da Nang. Choose Hanoi and it shows <code>46</code>. Watch the terminal: it prints <code>the script runs from the top</code> again.</p>
+<p>Stop the page with <code>Ctrl + C</code>. Then delete the file:</p>
+<pre><code class="language-bash">rm dashboard/try_it.py
+</code></pre>
+<h2>The pieces you will use</h2>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>What it draws</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>st.title("Listings")</code></td>
+<td>The heading of the page</td>
+</tr>
+<tr>
+<td><code>st.selectbox("City", choices)</code></td>
+<td>A drop-down list. It <strong>returns</strong> the chosen value</td>
+</tr>
+<tr>
+<td><code>st.metric("Listings", "120")</code></td>
+<td>One large number with a label</td>
+</tr>
+<tr>
+<td><code>st.line_chart(frame, x="day", y="bookings")</code></td>
+<td>A line chart from two columns of a DataFrame</td>
+</tr>
+<tr>
+<td><code>st.caption("...")</code></td>
+<td>Small grey text</td>
+</tr>
+<tr>
+<td><code>st.warning("...")</code></td>
+<td>A coloured box that the reader notices</td>
+</tr>
+</tbody>
+</table>
+<p><code>st.columns(2)</code> puts things side by side. It returns one object for each column, and you call the same functions on them:</p>
+<pre><code class="language-python">left, right = st.columns(2)
+left.metric(&quot;Listings&quot;, &quot;120&quot;)
+right.metric(&quot;Cities&quot;, &quot;4&quot;)
+</code></pre>
+<h2>Keep SQL out of the page</h2>
+<p>Your project has two files for two jobs:</p>
+<ul>
+<li><code>dashboard/data.py</code> asks the warehouse and returns plain values or a DataFrame.</li>
+<li><code>dashboard/app.py</code> draws the page. It has no SQL.</li>
+</ul>
+<p>You can then test the numbers without opening a page.</p>
+<h2>Open, read, close</h2>
+<p>A DuckDB file has <strong>one writer or many readers</strong>, never both, across programs.</p>
+<ul>
+<li><code>connect(read_only=True)</code> opens the file for reading. Several readers can share it.</li>
+<li>While a reader has the file open, the pipeline cannot write. It stops with a message like this:</li>
+</ul>
+<pre><code class="language-text">RuntimeError: .../stack/warehouse/homestay.duckdb is open in another program. Close it and try again.
+</code></pre>
+<p>The <code>with</code> block closes the file when the block ends. So a dashboard that opens, reads and closes blocks the pipeline only for a moment. A dashboard that keeps one connection open blocks it all day.</p>
+<p>A read-only connection also cannot change data by mistake.</p>
+<h2>Never paste a filter into SQL</h2>
+<p>A filter is input from a user. Treat it as data, never as SQL text. Put a <code>?</code> in the query and pass the value in a list:</p>
+<pre><code class="language-python">con.execute(&quot;select count(*) from analytics.dim_listings where city = ?&quot;, [city])
+</code></pre>
+<p>See what happens with the text <code>x' or '1'='1</code> as the city:</p>
+<table>
+<thead>
+<tr>
+<th>How the query is built</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>f"... where city = '{city}'"</code></td>
+<td><code>120</code>, every listing</td>
+</tr>
+<tr>
+<td><code>... where city = ?</code> with <code>[city]</code></td>
+<td><code>0</code>, no city has that name</td>
+</tr>
+</tbody>
+</table>
+<p>The first query runs the user&rsquo;s text as SQL. The second one only compares it with city names.</p>
+<h2>Format money</h2>
+<p>The warehouse returns a plain number. Format it for people with an f-string:</p>
+<pre><code class="language-python">total = 1234567.891
+f&quot;${total:,.0f}&quot;    # '$1,234,568'
+</code></pre>
+<p><code>,</code> adds the thousands separators. <code>.0f</code> drops the cents.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Expecting a variable to survive a filter change.</strong> The script starts again, so the variable starts again too.</li>
+<li><strong>Keeping a connection open.</strong> The next pipeline run fails because the file is in use.</li>
+<li><strong>Building SQL with an f-string.</strong> Use <code>?</code> and a list.</li>
+<li><strong>Running <code>python dashboard/app.py</code>.</strong> That does not open a page. Use <code>uv run streamlit run dashboard/app.py</code>.</li>
+</ul>
+<p>To learn more about dashboards, see <a href="https://github.com/marks-mentorships/learn_dashboards">learn_dashboards</a>.</p>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
