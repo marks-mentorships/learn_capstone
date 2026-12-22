@@ -53,7 +53,7 @@ questions:
       d: "A run fails one day with no change from you"
     answer: d
     explanation: |
-      Without `==`, the newest version of that day is installed. A new release can behave differently. A pinned version gives the same install each time.
+      Without `==`, the newest version of that day is installed. A new release can behave differently. A pinned version gives the same `duckdb` version each time.
     related_item: ci_workflow
 
   - id: stage9_05

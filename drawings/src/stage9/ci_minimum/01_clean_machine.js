@@ -11,5 +11,5 @@ line(1525,825,1605,895,{strokeWidth:8}); line(1605,825,1525,895,{strokeWidth:8})
 text('failed',1700,875,44);
 arrow([[485,430],[600,330],[714,300]],{stroke:BLUE,strokeWidth:3.4});
 arrow([[1520,930],[900,1040],[300,900],[270,645]]);
-text('red cross on the pull request',330,720,40,'middle');
+text('gets a red cross',270,590,38,'middle');
 signature();

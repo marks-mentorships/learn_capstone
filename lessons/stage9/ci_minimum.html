@@ -58,9 +58,13 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <li><code>stack.query(sql)</code>, which returns the rows as a list of tuples.</li>
 </ul>
 <p>So a test never touches <code>warehouse/homestay.duckdb</code>, and you do not start the API first. Here is a test of something simple, the number of listings:</p>
+<p>Save it as <code>tests/test_example.py</code>:</p>
 <pre><code class="language-python">def test_listings_are_loaded(stack):
     stack.run_day(&quot;2020-01-04&quot;)
     assert stack.query(&quot;select count(*) from raw.listings&quot;) == [(120,)]
+</code></pre>
+<p>Run it from <code>stack/</code>, and delete the file when you have finished this section:</p>
+<pre><code class="language-bash">uv run pytest tests/test_example.py -q
 </code></pre>
 <pre><code class="language-text">1 passed in 8.02s
 </code></pre>
@@ -109,7 +113,8 @@ jobs:
 <p><img alt="A pull request starts a clean machine that runs six steps. Step 6, the tests, has a highlighted cross, so the pull request shows a red cross." src="../../images/stage9/ci_minimum/01_clean_machine.png" /></p>
 <p>A failed job puts a red cross on the pull request. A cross alone does not block the merge. To block it, the repo needs a rule on <code>main</code> that requires this check.</p>
 <h2>Why versions are pinned</h2>
-<p><code>requirements.txt</code> says <code>duckdb==2.0.1</code>, not <code>duckdb</code>. The <code>==</code> <strong>pins</strong> the version. Without it, the machine installs whatever is newest that day, and a run can fail although you changed nothing. The actions are pinned too: <code>actions/checkout@v7</code>.</p>
+<p><code>requirements.txt</code> says <code>duckdb==2.0.1</code>, not <code>duckdb</code>. The <code>==</code> <strong>pins</strong> the version. Without it, the machine installs whatever is newest that day, and a run can fail although you changed nothing. Only the packages you list are fixed: the packages they depend on can still move.</p>
+<p>The actions name versions too. <code>actions/checkout@v7</code> fixes the major version only. <code>astral-sh/setup-uv@v10.4.2</code> names one exact release.</p>
 <h2>ruff check</h2>
 <p><code>ruff check .</code> is a <strong>linter</strong>: it reads the Python files without running them and reports mistakes such as an unused import or an unknown name.</p>
 <pre><code class="language-text">F401 [*] `os` imported but unused
@@ -120,7 +125,7 @@ jobs:
 <pre><code class="language-sql">left join paid as p on p.paid_date = d.date_day and p.city = c.city   -- before
 left join paid as p on p.paid_date = d.date_day                       -- after
 </code></pre>
-<p>The query still runs. But now every city gets the revenue of every city, so the total is too big. With the two tests of the next exercise written, <code>uv run pytest</code> says:</p>
+<p>The query still runs. But now every city gets the revenue of every city, so the total is too big. With the two tests of the next exercise written, <code>uv run pytest -q</code> prints, among other lines:</p>
 <pre><code class="language-text">.FF                                                                      [100%]
 FAILED tests/test_pipeline.py::test_rerun_changes_nothing - AssertionError: ....
 FAILED tests/test_pipeline.py::test_only_paid_bookings_count - AssertionError...

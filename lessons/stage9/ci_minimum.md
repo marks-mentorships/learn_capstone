@@ -33,10 +33,18 @@ A data test looks at today's data. A pipeline test looks at the code: run it, an
 
 So a test never touches `warehouse/homestay.duckdb`, and you do not start the API first. Here is a test of something simple, the number of listings:
 
+Save it as `tests/test_example.py`:
+
 ```python
 def test_listings_are_loaded(stack):
     stack.run_day("2020-01-04")
     assert stack.query("select count(*) from raw.listings") == [(120,)]
+```
+
+Run it from `stack/`, and delete the file when you have finished this section:
+
+```bash
+uv run pytest tests/test_example.py -q
 ```
 
 ```text
@@ -103,7 +111,9 @@ A failed job puts a red cross on the pull request. A cross alone does not block 
 
 ## Why versions are pinned
 
-`requirements.txt` says `duckdb==2.0.1`, not `duckdb`. The `==` **pins** the version. Without it, the machine installs whatever is newest that day, and a run can fail although you changed nothing. The actions are pinned too: `actions/checkout@v7`.
+`requirements.txt` says `duckdb==2.0.1`, not `duckdb`. The `==` **pins** the version. Without it, the machine installs whatever is newest that day, and a run can fail although you changed nothing. Only the packages you list are fixed: the packages they depend on can still move.
+
+The actions name versions too. `actions/checkout@v7` fixes the major version only. `astral-sh/setup-uv@v10.4.2` names one exact release.
 
 ## ruff check
 
@@ -123,7 +133,7 @@ left join paid as p on p.paid_date = d.date_day and p.city = c.city   -- before
 left join paid as p on p.paid_date = d.date_day                       -- after
 ```
 
-The query still runs. But now every city gets the revenue of every city, so the total is too big. With the two tests of the next exercise written, `uv run pytest` says:
+The query still runs. But now every city gets the revenue of every city, so the total is too big. With the two tests of the next exercise written, `uv run pytest -q` prints, among other lines:
 
 ```text
 .FF                                                                      [100%]

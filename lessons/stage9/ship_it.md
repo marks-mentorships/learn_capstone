@@ -101,7 +101,7 @@ Keep it short, in this order:
 
 1. **The question:** marketing said revenue was 1.20M, sales said 1.35M.
 2. **The traps you handled:** loading a day twice, an old version undoing a new one, pending bookings counted as revenue, a join that changes the total.
-3. **The one number:** 1.20M, the paid bookings, counted on the day they were paid. It is tested on every push.
+3. **The one number:** 1.20M, the paid bookings, counted on the day they were paid. Once the repo is on GitHub, the rule that only paid bookings count is tested on every push.
 
 ## Where to go next
 
