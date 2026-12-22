@@ -52,7 +52,7 @@ requests.exceptions.ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8
 <p>To run a query, save it in a file in <code>stack/</code>, for example <code>runs.sql</code>, and run:</p>
 <pre><code class="language-bash">uv run python tools/query.py runs.sql
 </code></pre>
-<p><strong>The last runs.</strong> We ran 8 January with the API stopped, then again with it running:</p>
+<p><strong>The last runs.</strong> Check <code>run_day</code> as well as <code>status</code>. If last night&rsquo;s run never started, the newest row is an older <code>success</code>. We ran 8 January with the API stopped, then again with it running:</p>
 <pre><code class="language-sql">select run_day, status, error
 from ops.pipeline_runs
 order by started_at desc

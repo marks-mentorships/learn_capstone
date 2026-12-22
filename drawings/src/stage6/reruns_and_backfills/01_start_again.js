@@ -12,6 +12,6 @@ for(let d=1;d<=10;d++){
 }
 text('success',535,465,42); text('failed',1105,465,42); text('not tried',1650,465,42,'middle',GREY);
 arrow([[1000,610],[1030,550],[1090,495]]);
-text('--from 2020-01-06 --to 2020-01-10',1000,698,48);
+text('backfill --from 2020-01-06 --to 2020-01-10',1000,698,48);
 text('start again at the day that failed',1000,800,42);
 signature();

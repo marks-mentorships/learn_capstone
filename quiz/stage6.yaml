@@ -59,7 +59,7 @@ questions:
   - id: stage6_05
     difficulty: easy
     type: multiple_choice
-    prompt: "A backfill of 1 to 10 January stops with 6 January as `failed`. You fix the cause. Which `--from` do you use?"
+    prompt: "A backfill of 1 to 10 January stops with 6 January as `failed`. You fix the cause. Which `--from` loads every missing day and repeats none?"
     options:
       a: "2020-01-06"
       b: "2020-01-07"
@@ -67,7 +67,7 @@ questions:
       d: "2020-01-11"
     answer: a
     explanation: |
-      6 January did not arrive, so start there. Days 1 to 5 are already in. Running them again would do no harm.
+      6 January did not arrive, so start there. Days 1 to 5 are already in. Running them again would do no harm, but it repeats work.
     related_item: reruns_and_backfills
 
   - id: stage6_06
@@ -91,11 +91,11 @@ questions:
     options:
       a: "Count the rows of `raw.bookings` and see that there are some"
       b: "Sum the revenue in the mart and see that it is above zero"
-      c: "Read the status of the newest row in `ops.pipeline_runs`"
+      c: "Read day and status of the newest `ops.pipeline_runs` row"
       d: "List the tables in the `analytics` schema of the warehouse"
     answer: c
     explanation: |
-      Order `ops.pipeline_runs` by `started_at desc` and read the first row. The other three can look fine with data from last week.
+      Order `ops.pipeline_runs` by `started_at desc` and read the first row. `run_day` must be the day you expect: if last night's run never started, the newest row is an older `success`.
     related_item: reruns_and_backfills
 
   - id: stage6_08

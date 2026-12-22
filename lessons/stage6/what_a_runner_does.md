@@ -29,7 +29,7 @@ Done. PASS=18 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=18
 0
 ```
 
-All green. This is the revenue per day, added up from `analytics.mart_daily_revenue`:
+All green. This is the revenue per day, added up from `analytics.mart_daily_revenue` (output shortened):
 
 ```text
 ┌────────────┬───────────────┬────────┐
