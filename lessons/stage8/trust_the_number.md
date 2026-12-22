@@ -24,7 +24,7 @@ Without it, An may add the pending bookings and get $1,350,000. Both people then
 
 The obvious idea is to take the newest date in the mart. **That gives a wrong answer without any error.**
 
-The mart has one row for every day and city of the quarter, also for days with no data. Here the pipeline loaded 1 January to 30 March, and the run for 31 March failed:
+The mart has one row for every day and city of the quarter, also for days with no data. Here the pipeline loaded 1 January to 30 March, and the run for 31 March failed. The query was run from Python with `connect(read_only=True)`:
 
 ```text
 select city, revenue, paid_bookings from analytics.mart_daily_revenue
@@ -39,7 +39,7 @@ The pipeline already writes what happened in `ops.pipeline_runs`, the **run log*
 
 ## The run log after a failed 31 March
 
-The newest run comes first:
+The newest run comes first. Your own log looks different, because your dates and results are your own:
 
 ```text
 select run_day, status from ops.pipeline_runs order by started_at desc limit 3

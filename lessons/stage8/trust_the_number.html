@@ -29,7 +29,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p>Without it, An may add the pending bookings and get $1,350,000. Both people then think the other one is wrong.</p>
 <h2>Say through which day the data goes</h2>
 <p>The obvious idea is to take the newest date in the mart. <strong>That gives a wrong answer without any error.</strong></p>
-<p>The mart has one row for every day and city of the quarter, also for days with no data. Here the pipeline loaded 1 January to 30 March, and the run for 31 March failed:</p>
+<p>The mart has one row for every day and city of the quarter, also for days with no data. Here the pipeline loaded 1 January to 30 March, and the run for 31 March failed. The query was run from Python with <code>connect(read_only=True)</code>:</p>
 <pre><code class="language-text">select city, revenue, paid_bookings from analytics.mart_daily_revenue
 where date_day = '2020-03-31' order by city
 
@@ -38,7 +38,7 @@ where date_day = '2020-03-31' order by city
 <p>So <code>max(date_day)</code> in the mart says <code>2020-03-31</code>, although nothing was loaded for that day. The zeros look like a day without sales.</p>
 <p>The pipeline already writes what happened in <code>ops.pipeline_runs</code>, the <strong>run log</strong>. Read that instead.</p>
 <h2>The run log after a failed 31 March</h2>
-<p>The newest run comes first:</p>
+<p>The newest run comes first. Your own log looks different, because your dates and results are your own:</p>
 <pre><code class="language-text">select run_day, status from ops.pipeline_runs order by started_at desc limit 3
 
 (datetime.date(2020, 3, 31), 'failed')

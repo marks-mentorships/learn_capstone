@@ -76,7 +76,7 @@ questions:
     prompt: "The data is loaded through 30 March. The run for 31 March failed. What should the page do?"
     options:
       a: "Show no numbers at all until a later run for 31 March succeeds"
-      b: "Keep the old numbers and warn that the last run did not finish"
+      b: "Keep the old numbers and warn that the last run failed"
       c: "Show $0 for every day of the quarter, so nobody uses them"
       d: "Show the old numbers as before, with no message"
     answer: b
