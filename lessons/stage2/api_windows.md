@@ -2,7 +2,7 @@
 
 The listings, users and city sheet came as files. Bookings come from the app's **API**: a server that answers requests with JSON. On your laptop it is a small stand-in, `source_api/server.py`.
 
-Start it in a second terminal tab, from `~/learn_capstone/stack`, and leave it running:
+Start it in its own terminal tab, from `~/learn_capstone/stack`, and leave it running:
 
 ```bash
 uv run python source_api/server.py

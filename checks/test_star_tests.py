@@ -6,7 +6,7 @@ from conftest import DB, dbt, need, seed_raw
 
 BAD = {
     "two rows for one listing": ("dim_listings", "insert into analytics.dim_listings select * from analytics.dim_listings where listing_id = 7"),
-    "a listing with no id": ("dim_listings", "update analytics.dim_listings set listing_id = null where listing_id = 7"),
+    "a listing with no id": ("dim_listings", "insert into analytics.dim_listings select * replace (null as listing_id) from analytics.dim_listings where listing_id = 7"),  # an extra row: `relationships` must not notice it
     "a listing with no region": ("dim_listings", "update analytics.dim_listings set region = null where listing_id = 7"),
     "two rows for one booking": ("fct_bookings", "insert into analytics.fct_bookings select * from analytics.fct_bookings where booking_id = 44"),
     "a booking with no id": ("fct_bookings", "update analytics.fct_bookings set booking_id = null where booking_id = 44"),

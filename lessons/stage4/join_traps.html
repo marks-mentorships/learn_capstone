@@ -18,7 +18,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p>The city sheet has Hanoi three times: <code>Hanoi</code>, <code>Hanio</code> and <code>Hanoi</code>. Clean the spelling but keep all three rows, and each Hanoi listing matches three times:</p>
 <p><img alt="Listing 2 in Hanoi matches three sheet rows and becomes three result rows. Booking 44, revenue 244.26, now adds up to 732.78." src="../../images/stage4/join_traps/01_fan_out.png" /></p>
 <h2>The fan-out, measured</h2>
-<p>These queries only read. They rebuild the mistake inside the query, so your models stay as they are. Save the first one as <code>try.sql</code> in the <code>stack</code> folder and run <code>uv run python tools/query.py try.sql</code> there. <code>sheet</code> is the city sheet with names cleaned and duplicates kept:</p>
+<p>These queries only read. They rebuild the mistake inside the query, so your models stay as they are. Save the first one as <code>try.sql</code> in the <code>stack</code> folder (delete it when you are done) and run <code>uv run python tools/query.py try.sql</code> there. <code>sheet</code> is the city sheet with names cleaned and duplicates kept:</p>
 <pre><code class="language-sql">with sheet as (
     select case trim(city) when 'Hanio' then 'Hanoi' else trim(city) end as city, region
     from raw.city_sheet

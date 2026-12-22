@@ -64,6 +64,8 @@ def _parse(output: str) -> list[TestResult]:
     for line in output.splitlines():
         if header := re.fullmatch(r"_+ (?:ERROR at \w+ of )?(test_\w+(?:\[.*\])?) _+", line):
             current = header[1]
+        elif line.startswith(("During handling of the above exception", "The above exception was the direct cause")):
+            messages.pop(current, None)  # the error that follows is the one meant for the learner
         elif line.startswith("E  ") and current and current not in messages:
             text = " ".join(line[1:].split())
             messages[current] = re.sub(r"^(Failed|AssertionError): ", "", text)

@@ -111,7 +111,7 @@ newer row:   [(44, 'refunded', '2020-01-06')]
 <p>The ingestion course shows dlt, a tool that does this work for you.</p>
 <h2>Fetch first, then open the warehouse</h2>
 <p>A DuckDB file lets one program write at a time. A download can be slow. So fetch all the rows first, then open the file, save and close.</p>
-<p>A <strong>transaction</strong> is a group of changes that are saved together or not at all. <code>begin</code> starts it and <code>commit</code> saves it. If the program stops before <code>commit</code>, nothing of the group is saved:</p>
+<p>A <strong>transaction</strong> is a group of changes that are saved together or not at all. <code>begin</code> starts it and <code>commit</code> saves it. If the program stops before <code>commit</code>, nothing of the group is saved. Save this as <code>tx_demo.py</code> in the same folder outside the course. It makes a small file, <code>tx.duckdb</code>, next to it:</p>
 <pre><code class="language-python">import duckdb
 
 with duckdb.connect(&quot;tx.duckdb&quot;) as con:
@@ -127,6 +127,7 @@ with duckdb.connect(&quot;tx.duckdb&quot;) as con:
 </code></pre>
 <pre><code class="language-text">(0,)
 </code></pre>
+<p>Delete <code>tx_demo.py</code> and <code>tx.duckdb</code> when you are done.</p>
 <p>So a day is never half loaded.</p>
 <h2>Common mistakes</h2>
 <ul>

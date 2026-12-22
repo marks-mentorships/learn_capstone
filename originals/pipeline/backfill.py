@@ -6,7 +6,7 @@ day, then loads the files and builds the models once.
 Your task: finish backfill(). It must
 1. raise ValueError if `first` is after `last`,
 2. for each day from first to last, both included and oldest first: call ingest_day(day) inside
-   `with record_run(day):`. If a day fails, stop there.
+   `with record_run(day):`, and print the day and the number it returns. If a day fails, stop there.
 3. then run the steps "load" and "transform" once, with run_step(step, last.isoformat()),
 4. return the number of days.
 

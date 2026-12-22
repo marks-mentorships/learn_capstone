@@ -9,11 +9,13 @@ CHECK_EXERCISE (set by StackVerifier) is the absolute path of the learner's file
 """
 
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+from contextlib import contextmanager
 from decimal import Decimal
 from pathlib import Path
 
@@ -63,10 +65,27 @@ def need(ok, message: str) -> None:
         pytest.fail(message)
 
 
+@contextmanager
+def must_raise(kind: type[BaseException], message: str):
+    """Like pytest.raises, but the learner reads `message` instead of "DID NOT RAISE"."""
+    try:
+        yield
+    except kind:
+        return
+    pytest.fail(message)
+
+
 def query(sql: str, db: Path = DB) -> list[tuple]:
     need(db.exists(), "Nothing was written to the warehouse")
-    with duckdb.connect(str(db), read_only=True) as con:
-        return con.execute(sql).fetchall()
+    try:
+        with duckdb.connect(str(db), read_only=True) as con:
+            return con.execute(sql).fetchall()
+    except duckdb.ConnectionException:
+        pytest.fail("Your code still has the warehouse open at this point. Leave the `with connect()` block first")
+    except duckdb.CatalogException as error:
+        if missing := re.search(r"Table with name (\S+) does not exist", str(error)):
+            pytest.fail(f"The warehouse has no table {missing[1]}. The code that writes it did not run, or its transaction was never committed")
+        raise
 
 
 def run(*argv, cwd: Path = BOX, env: dict | None = None) -> subprocess.CompletedProcess:
@@ -143,4 +162,6 @@ def mine():
 
 @pytest.fixture
 def answers() -> dict:
-    return yaml.safe_load(EXERCISE.read_text()) or {}
+    found = yaml.safe_load(EXERCISE.read_text()) or {}
+    need(isinstance(found, dict), "Keep the names in the file as they are, and change only the values after the colons")
+    return found

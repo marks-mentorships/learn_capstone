@@ -99,4 +99,4 @@ Also online: [Snowflake](https://github.com/marks-mentorships/learn_snowflake), 
 ## For contributors
 
 - [CLAUDE.md](CLAUDE.md) is the authoring guide, [SPEC.md](SPEC.md) the design of every item.
-- `uv run pytest` walks the whole course: every untouched scaffold must fail its check and every solution must pass. It takes about 10 minutes.
+- `uv run pytest` walks the whole course: every untouched scaffold must fail its check and every solution must pass. It also tries known wrong answers. It takes about 12 minutes.

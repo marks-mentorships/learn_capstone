@@ -2,8 +2,7 @@ import subprocess
 from datetime import date
 
 import pipeline.run_daily as module
-import pytest
-from conftest import DB, need, query, run
+from conftest import DB, must_raise, need, query, run
 
 
 def test_the_whole_day_runs():
@@ -22,7 +21,7 @@ def test_stops_at_the_first_failure(monkeypatch):
             raise subprocess.CalledProcessError(1, step)
 
     monkeypatch.setattr(module, "run_step", fake)
-    with pytest.raises(subprocess.CalledProcessError):
+    with must_raise(subprocess.CalledProcessError, "A step failed, but run_daily() raised no error. Do not catch it there"):
         module.run_daily(date(2020, 1, 8))
     need(ran == [("ingest", "2020-01-08"), ("load", "2020-01-08")], f"load failed, so transform must not run. These steps ran: {ran}")
     need(query("select status from ops.pipeline_runs") == [("failed",)], "The failed run must be in ops.pipeline_runs as failed")

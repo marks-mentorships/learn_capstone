@@ -112,7 +112,7 @@ Checkpoints use the learner's own files and warehouse (the `mine` fixture), open
 
 Four checks test the learner's tests: `star_tests` and `revenue_matches_raw` break the data, `dag_test` and `pipeline_tests` break the code, and the learner's test has to notice.
 
-`tests/test_course_walk.py` proves for all 40 exercises, in order, that the untouched scaffold fails and the solution passes, and that the commands in the checkpoint instructions work while later exercises are still unfinished. It takes about 10 minutes. Run it after every change to `originals/`, `solutions/`, `checks/` or `stack/`.
+`tests/test_course_walk.py` proves for all 40 exercises, in order, that the untouched scaffold fails and the solution passes, and that the commands in the checkpoint instructions work while later exercises are still unfinished. `tests/test_wrong_answers.py` keeps the wrong answers that once passed a check. Together they take about 12 minutes. Run them after every change to `originals/`, `solutions/`, `checks/` or `stack/`.
 
 ## Engine
 
@@ -820,7 +820,7 @@ Task and scaffold: [`originals/transform/tests/assert_revenue_matches_raw.sql`](
 
 **Solution outline:** Two one-row `with` blocks, `cross join`, `where raw_total.total <> mart_total.total`.
 
-**Check:** Passes on good data. Must return exactly one row when the mart is 190 too high, when the mart is empty, and when a paid booking is missing from raw.
+**Check:** Passes on good data. Must return a row when the mart is 190 too high, when the mart is empty, when a paid booking is missing from raw, and when raw is empty.
 
 **Why the scaffold fails:** `where false` never returns a row, so nothing can make it fail.
 
@@ -909,7 +909,7 @@ Task and scaffold: [`originals/pipeline/run_daily.py`](originals/pipeline/run_da
 **Hints:**
 1. Two lines around one call: a `with` and a `for`. `run_step` raises an error when a step fails, and an error leaves both.
 2. Do not write `try` inside `run_daily`. The `except` at the bottom is the place, and it has to end the program with `sys.exit(...)`.
-3. `with record_run(day):`, inside it `for step in STEPS:`, inside it `run_step(step, day.isoformat())`. At the bottom, replace `print(` with `sys.exit(`.
+3. `with record_run(day):`, inside it `for step in STEPS:`, inside it `print(f"[{day}] {step}", flush=True)` and `run_step(step, day.isoformat())`. At the bottom, replace `print(` with `sys.exit(`.
 
 ### `reruns_and_backfills` (lesson): Reruns and backfills
 
@@ -940,7 +940,7 @@ Task and scaffold: [`originals/pipeline/backfill.py`](originals/pipeline/backfil
 **Hints:**
 1. The last day is included. Think about `<` and `<=` in your loop.
 2. `day += timedelta(days=1)` goes to the next day, also across the end of a month. The two `run_step` calls stand after the loop, not in it.
-3. `while day <= last:`, inside it `with record_run(day): ingest_day(day)`, then `day += timedelta(days=1)`. After the loop `run_step("load", last.isoformat())`, `run_step("transform", last.isoformat())` and `return (last - first).days + 1`.
+3. `while day <= last:`, inside it `with record_run(day):` with `print(f"{day}: {ingest_day(day)} bookings changed", flush=True)`, then `day += timedelta(days=1)`. After the loop `run_step("load", last.isoformat())`, `run_step("transform", last.isoformat())` and `return (last - first).days + 1`.
 
 ### `checkpoint_quarter` (exercise): Checkpoint 6: the whole quarter
 
@@ -1120,7 +1120,7 @@ Task and scaffold: [`originals/dashboard/freshness.py`](originals/dashboard/fres
 
 **Solution outline:** Read `run_day, status` ordered by `started_at desc`; collect the successful days; error if there are none; `Data through {max(loaded)}`; ok or warning, depending on the first row.
 
-**Check:** Six run logs: none, only a failed run, last run good, last run failed, still running, and an old day loaded again after a newer one (which must not move the date back).
+**Check:** Seven run logs: none, only a failed run, last run good, last run failed, still running, and an old day loaded again after a newer one (which must not move the date back), once with success and once with failure.
 
 **Why the scaffold fails:** It always says `Data is fresh`.
 

@@ -81,7 +81,7 @@ questions:
       d: "DuckDB refuses to run the query"
     answer: b
     explanation: |
-      Option b is right. `distinct` compares values, not bookings, so two bookings of the same price count once. Fix the table that has duplicate keys.
+      `distinct` compares values, not bookings, so two bookings of the same price count once. Fix the table that has duplicate keys.
     related_item: join_traps
 
   - id: stage4_07

@@ -12,6 +12,7 @@ CASES = {
     "the last run succeeded": ([(1, "failed"), (1, "success"), (2, "success")], ("ok", "Data through 2020-01-02")),
     "the last run failed": ([(1, "success"), (2, "failed")], ("warning", "Data through 2020-01-01. The last run, for 2020-01-02, did not finish")),
     "still running": ([(1, "success"), (2, "running")], ("warning", "Data through 2020-01-01. The last run, for 2020-01-02, did not finish")),
+    "an old day loaded again, and it failed": ([(3, "success"), (1, "failed")], ("warning", "Data through 2020-01-03. The last run, for 2020-01-01, did not finish")),
     "an old day loaded again": ([(3, "success"), (1, "success")], ("ok", "Data through 2020-01-03")),
 }
 

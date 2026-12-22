@@ -12,7 +12,7 @@ The city sheet has Hanoi three times: `Hanoi`, `Hanio` and `Hanoi`. Clean the sp
 
 ## The fan-out, measured
 
-These queries only read. They rebuild the mistake inside the query, so your models stay as they are. Save the first one as `try.sql` in the `stack` folder and run `uv run python tools/query.py try.sql` there. `sheet` is the city sheet with names cleaned and duplicates kept:
+These queries only read. They rebuild the mistake inside the query, so your models stay as they are. Save the first one as `try.sql` in the `stack` folder (delete it when you are done) and run `uv run python tools/query.py try.sql` there. `sheet` is the city sheet with names cleaned and duplicates kept:
 
 ```sql
 with sheet as (

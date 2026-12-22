@@ -1,6 +1,7 @@
 """Exercise: Configure the stack
 
-Every other file reads its settings from here, so nothing else has a path or an address in it.
+The pipeline and the dashboard read their settings from here, so none of their files has a path or an
+address of its own.
 Tests point the stack at a temporary warehouse by setting environment variables.
 
 Your task:

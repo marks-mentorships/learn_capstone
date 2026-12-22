@@ -45,6 +45,7 @@ def test_the_city_filter():
     need(boxes[0].options == ["All cities", "Da Nang", "Hanoi", "Hoi An", "Saigon"], f"The choices must be All cities and the four cities. They are {boxes[0].options}")
     boxes[0].select("Hanoi").run()
     need(metric(app, "Revenue") == "$461,677", f"With Hanoi chosen, revenue must read $461,677. It reads {metric(app, 'Revenue')}")
+    need(metric(app, "Paid bookings") == "1,861", f"With Hanoi chosen, paid bookings must read 1,861. It reads {metric(app, 'Paid bookings')}")
 
 
 def test_the_chart():

@@ -2,7 +2,7 @@ from datetime import date
 
 import pipeline.backfill as module
 import pytest
-from conftest import need, query
+from conftest import must_raise, need, query
 
 
 @pytest.fixture
@@ -33,12 +33,12 @@ def test_a_bad_day_stops_it(steps, monkeypatch):
         return 1
 
     monkeypatch.setattr(module, "ingest_day", fake)
-    with pytest.raises(RuntimeError):
+    with must_raise(RuntimeError, "2 January failed, but backfill() raised no error. Do not catch it"):
         module.backfill(date(2020, 1, 1), date(2020, 1, 3))
     need(query("select run_day, status from ops.pipeline_runs order by 1") == [(date(2020, 1, 1), "success"), (date(2020, 1, 2), "failed")], "2 January failed, so 3 January must not run")
     need(steps == [], "Do not build the models after a failed day")
 
 
 def test_dates_the_wrong_way_round(steps):
-    with pytest.raises(ValueError):
+    with must_raise(ValueError, "backfill() from 3 January to 1 January must raise ValueError"):
         module.backfill(date(2020, 1, 3), date(2020, 1, 1))

@@ -28,12 +28,12 @@ def test_which_day_a_run_loads(answers):
     for key, want in ANSWERS.items():
         value = given.get(key)
         need(value is not None, f"{key} is still empty")
-        text = value.strftime("%Y-%m-%dT%H:%M") if hasattr(value, "hour") else str(value)
+        text = str(value).replace(" ", "T")[:16]  # with or without the T and the seconds
         need(text == want, f"{key} is not {text}. The run covers the 24 hours before it starts")
 
 
 def test_what_happens_when_load_fails(answers):
     tasks = answers.get("tasks_that_run_if_load_fails_every_try")
     need(tasks is not None, "tasks_that_run_if_load_fails_every_try is still empty")
-    need(tasks == ["ingest", "load"], "Follow the arrows: which tasks start, and which one waits for load to succeed?")
+    need(isinstance(tasks, list) and sorted(map(str, tasks)) == ["ingest", "load"], "Follow the arrows: which tasks start, and which one waits for load to succeed?")
     need(answers.get("load_attempts") == 3, "load_attempts counts the first try and the retries")

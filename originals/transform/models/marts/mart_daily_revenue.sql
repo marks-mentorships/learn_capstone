@@ -1,7 +1,7 @@
 -- Exercise: mart_daily_revenue
 --
 -- Grain: one row per day and city, zero days included: 91 days x 4 cities = 364 rows.
--- The dashboard reads this table and nothing else.
+-- The dashboard takes every revenue number from this table.
 --
 -- Your task: return
 --   date_day, city

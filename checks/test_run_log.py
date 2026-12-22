@@ -1,7 +1,6 @@
 from datetime import date
 
-import pytest
-from conftest import need, query
+from conftest import must_raise, need, query
 from pipeline.run_log import record_run
 
 DAY = date(2020, 1, 8)
@@ -16,7 +15,7 @@ def test_a_good_run_is_success():
 
 
 def test_a_failed_run_is_failed():
-    with pytest.raises(RuntimeError):
+    with must_raise(RuntimeError, "The work failed, but record_run() hid the error. Raise it again"):
         with record_run(DAY):
             raise RuntimeError("the API is down")
     need(query(ROWS) == [(DAY, "failed", "the API is down", True)], "After an error there must be one row with status failed and the error text")

@@ -106,7 +106,7 @@ The ingestion course shows dlt, a tool that does this work for you.
 
 A DuckDB file lets one program write at a time. A download can be slow. So fetch all the rows first, then open the file, save and close.
 
-A **transaction** is a group of changes that are saved together or not at all. `begin` starts it and `commit` saves it. If the program stops before `commit`, nothing of the group is saved:
+A **transaction** is a group of changes that are saved together or not at all. `begin` starts it and `commit` saves it. If the program stops before `commit`, nothing of the group is saved. Save this as `tx_demo.py` in the same folder outside the course. It makes a small file, `tx.duckdb`, next to it:
 
 ```python
 import duckdb
@@ -126,6 +126,8 @@ with duckdb.connect("tx.duckdb") as con:
 ```text
 (0,)
 ```
+
+Delete `tx_demo.py` and `tx.duckdb` when you are done.
 
 So a day is never half loaded.
 

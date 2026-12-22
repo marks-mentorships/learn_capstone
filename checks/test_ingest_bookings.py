@@ -1,8 +1,7 @@
 from datetime import date
 
 import pipeline.ingest_bookings as module
-import pytest
-from conftest import need, query, run
+from conftest import must_raise, need, query, run
 
 
 def test_the_command_loads_a_day():
@@ -38,6 +37,6 @@ def test_a_failed_load_leaves_nothing_behind(monkeypatch):
     module.ingest_day(date(2020, 1, 1))
     before = query("select count(*) from raw.bookings")
     monkeypatch.setattr(module, "upsert_bookings", breaks)
-    with pytest.raises(RuntimeError):
+    with must_raise(RuntimeError, "The load failed, but ingest_day() raised no error. Do not catch it"):
         module.ingest_day(date(2020, 1, 4))
     need(query("select count(*) from raw.bookings") == before, "Half a day was saved. Put the upsert between begin and commit")

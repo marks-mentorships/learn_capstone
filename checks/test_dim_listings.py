@@ -24,3 +24,4 @@ def test_a_city_missing_from_the_sheet_keeps_its_listings():
         con.execute("delete from raw.city_sheet where city = 'Hoi An'")
     dbt("run", "--select", "+dim_listings")
     need(query("select count(*) from analytics.dim_listings") == [(120,)], "With Hoi An gone from the sheet, its 15 listings disappeared. Use a left join")
+    need(query("select count(*) from analytics.dim_listings where city = 'Hoi An'") == [(15,)], "With Hoi An gone from the sheet, its listings lost their city. Take city from stg_listings")

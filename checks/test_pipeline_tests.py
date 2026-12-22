@@ -41,6 +41,9 @@ def test_notice_an_append_instead_of_an_upsert():
 def test_notice_pending_bookings_in_revenue():
     broken = re.sub(r"case when.*?end as revenue", "amount as revenue", FACT.read_text(), flags=re.S)
     mart = BOX / "transform" / "models" / "marts" / "mart_daily_revenue.sql"
-    leaky = mart.read_text().replace("f.paid_date", "f.created_date").replace("where f.status = 'paid'", "")
+    # The mart must still build: a run that stops would fail any test, also one that checks nothing.
+    leaky = (mart.read_text().replace("        f.paid_date,", "        f.created_date as paid_date,")
+             .replace("group by f.paid_date", "group by f.created_date").replace("where f.status = 'paid'", ""))
+    assert leaky.count("f.created_date") == 2 and "f.paid_date" not in leaky
     found = with_changes({FACT: broken, mart: leaky, RECONCILE: "select 1 where false\n"})
     need(found.get("test_only_paid_bookings_count") == "FAILED", "With pending bookings counted as revenue, test_only_paid_bookings_count still passes")

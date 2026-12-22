@@ -11,6 +11,6 @@ EXPECTED = {
 def test_answer(answers, key):
     value = answers
     for part in key.split("."):
-        value = (value or {}).get(part)
+        value = value.get(part) if isinstance(value, dict) else None
     need(value is not None, f"{key} is still empty")
-    need(value == EXPECTED[key], f"{key} is not {value!r}. Look at the API's answer again")
+    need(str(value) == str(EXPECTED[key]), f"{key} is not {value}. Look at the API's answer again")

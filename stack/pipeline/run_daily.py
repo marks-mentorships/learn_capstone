@@ -2,7 +2,8 @@
 
 Your task: finish run_daily(). It must
 1. wrap the work in `with record_run(day):`,
-2. run every step in STEPS, in order, with run_step(step, day.isoformat()),
+2. for every step in STEPS, in order: print(f"[{day}] {step}", flush=True), so you see where it is,
+   then call run_step(step, day.isoformat()),
 3. stop at the first step that fails. run_step raises an error, so do not catch it here.
 And finish the bottom of the file: when a step fails, the program must end with an exit code that
 is not 0. A scheduler reads the exit code, not your messages. sys.exit("message") ends with 1.

@@ -66,6 +66,8 @@ To run a query, save it in a file in `stack/`, for example `runs.sql`, and run:
 uv run python tools/query.py runs.sql
 ```
 
+Delete the file when you are done.
+
 **The last runs.** Check `run_day` as well as `status`. If last night's run never started, the newest row is an older `success`. We ran 8 January with the API stopped, then again with it running:
 
 ```sql

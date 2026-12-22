@@ -1,3 +1,4 @@
+import re
 import shutil
 
 import duckdb
@@ -32,10 +33,11 @@ PROBLEMS = {
     "one booking counted twice in the mart": "update analytics.mart_daily_revenue set revenue = revenue + 190 where date_day = '2020-01-05' and city = 'Hanoi'",
     "an empty mart": "delete from analytics.mart_daily_revenue",
     "a paid booking missing from raw": "delete from raw.bookings where booking_id = 44",
+    "an empty raw.bookings": "delete from raw.bookings",
 }
 
 
 @pytest.mark.parametrize("problem", PROBLEMS)
 def test_fails_when_they_do_not(built, problem):
     done = outcome(built, PROBLEMS[problem])
-    need("FAIL 1" in done.stdout, f"Your test did not fail for {problem}")
+    need(re.search(r"FAIL \d", done.stdout), f"Your test did not fail for {problem}")

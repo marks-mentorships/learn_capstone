@@ -1,8 +1,7 @@
 from datetime import date
 
-import pytest
 import requests
-from conftest import API, need, start_api
+from conftest import API, must_raise, need, start_api
 from pipeline.api_client import get_page
 
 
@@ -24,7 +23,7 @@ def test_uses_api_url():
 
 
 def test_an_error_answer_raises():
-    with pytest.raises(requests.HTTPError):
+    with must_raise(requests.HTTPError, "The API answered 400, but get_page() raised no error. Call response.raise_for_status()"):
         get_page(date(2020, 1, 4), 99, API.url)
 
 

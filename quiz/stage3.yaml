@@ -17,15 +17,15 @@ questions:
   - id: stage3_02
     difficulty: easy
     type: multiple_choice
-    prompt: "What does `dbt build --select +stg_bookings` work on that `--select stg_bookings` does not?"
+    prompt: "What does `dbt build --select +fct_bookings` build that `--select fct_bookings` does not?"
     options:
-      a: "Every model that reads `stg_bookings`"
-      b: "Everything `stg_bookings` is built from"
-      c: "All other models in the `staging` folder"
+      a: "Every model that reads `fct_bookings`"
+      b: "The models that `fct_bookings` is built from"
+      c: "All the models in the `staging` folder"
       d: "Every model in the whole project"
     answer: b
     explanation: |
-      A `+` before the name adds everything upstream, here the source `raw.bookings`. Models that read `stg_bookings` come after it, and need a `+` after the name.
+      A `+` before the name adds everything before it in the graph, here `stg_bookings`. Models that read `fct_bookings` come after it, and need a `+` after the name.
     related_item: dbt_minimum
 
   - id: stage3_03

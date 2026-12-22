@@ -12,4 +12,7 @@ from pipeline.warehouse import connect
 
 if __name__ == "__main__":
     with connect(read_only=True) as con:
-        con.sql(Path(sys.argv[1]).read_text()).show(max_rows=100)
+        result = con.sql(Path(sys.argv[1]).read_text())
+        if result is None:
+            sys.exit(f"There is no query in {sys.argv[1]} yet.")
+        result.show(max_rows=100)

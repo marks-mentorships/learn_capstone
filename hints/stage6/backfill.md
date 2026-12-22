@@ -8,4 +8,4 @@ The last day is included. Think about `<` and `<=` in your loop.
 
 ## Hint 3
 
-`while day <= last:`, inside it `with record_run(day): ingest_day(day)`, then `day += timedelta(days=1)`. After the loop `run_step("load", last.isoformat())`, `run_step("transform", last.isoformat())` and `return (last - first).days + 1`.
+`while day <= last:`, inside it `with record_run(day):` with `print(f"{day}: {ingest_day(day)} bookings changed", flush=True)`, then `day += timedelta(days=1)`. After the loop `run_step("load", last.isoformat())`, `run_step("transform", last.isoformat())` and `return (last - first).days + 1`.

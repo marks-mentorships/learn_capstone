@@ -130,10 +130,10 @@ command: echo {{ ds }}
 </code></pre>
 <h2>Optional: run one day for real</h2>
 <p>This part is not checked. Do it after your DAG passes its check, and after you have loaded the quarter.</p>
-<p>In a second terminal tab, start the API from <code>~/learn_capstone/stack</code>:</p>
+<p>If the API is not running yet, start it in its own terminal tab, from <code>~/learn_capstone/stack</code>:</p>
 <pre><code class="language-bash">uv run python source_api/server.py
 </code></pre>
-<p>In the first tab, also from <code>~/learn_capstone/stack</code>:</p>
+<p>In your work tab, also from <code>~/learn_capstone/stack</code>:</p>
 <pre><code class="language-bash">export AIRFLOW__CORE__DAGS_FOLDER=&quot;$PWD/dags&quot;
 uv run airflow db migrate
 uv run airflow dags test homestay_daily 2020-01-09

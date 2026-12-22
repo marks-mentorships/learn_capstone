@@ -56,8 +56,8 @@ Build the pages and pictures as described in [Building lessons and drawings](#bu
 - `verifier: stack` runs the item's `test:` file. See `verifier/stack.py` and `checks/conftest.py`.
 - An exercise check runs in the sandbox: the given files, all solutions, and the learner's one file. A checkpoint uses the learner's own files and warehouse through the `mine` fixture, read-only.
 - Check what the file does, not how it is written. Any correct answer passes.
-- Think of the typical wrong answer and make sure it fails. The SPEC names it for most items.
-- Use `need(condition, message)`. The message says what is wrong and how to fix it, in one or two sentences. Learners never see a traceback.
+- Think of the typical wrong answer and make sure it fails. The SPEC names it for most items. A check that breaks the stack must break it in one way only: a run that stops for another reason makes every test fail, also an empty one. Add a wrong answer that slipped through to `tests/test_wrong_answers.py`.
+- Use `need(condition, message)`. The message says what is wrong and how to fix it, in one or two sentences. Learners never see a traceback. For code that has to fail, use `must_raise(kind, message)`, not `pytest.raises`.
 - A checkpoint works out its expected answer from the learner's own raw tables. It must still pass when the learner has loaded more days.
 - When the exercise is itself a test, run it on broken data or code as well, and require it to fail.
 - No network, no fixed port, no Docker. The sandbox has its own API and warehouse.
@@ -66,7 +66,7 @@ Build the pages and pictures as described in [Building lessons and drawings](#bu
 ## Tests
 
 ```bash
-uv run pytest                       # walks all 40 exercises, about 10 minutes
+uv run pytest                       # walks all 40 exercises and tries known wrong answers, about 12 minutes
 uv run capstone-learn lint          # files, ids and quizzes
 uv run python -m learn_engine lint .   # the same without checking the verifier's name
 uv run python tools/generate_source.py && git diff --stat stack/source    # must show no change

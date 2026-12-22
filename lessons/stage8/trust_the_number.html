@@ -37,7 +37,11 @@ where date_day = '2020-03-31' order by city
 </code></pre>
 <p>So <code>max(date_day)</code> in the mart says <code>2020-03-31</code>, although nothing was loaded for that day. The zeros look like a day without sales.</p>
 <p>The pipeline already writes what happened in <code>ops.pipeline_runs</code>, the <strong>run log</strong>. Read that instead.</p>
-<p>The log has one limit. A backfill logs only the ingest of each day. If the <code>load</code> or dbt step at its end fails, the days still say <code>success</code>. So read the end of every backfill&rsquo;s output.</p>
+<p>The log has two limits:</p>
+<ul>
+<li>A backfill logs only the ingest of each day. If the <code>load</code> or dbt step at its end fails, the days still say <code>success</code>. So read the end of every backfill&rsquo;s output.</li>
+<li>A run in Airflow writes its row in its last task, <code>transform</code>. If <code>ingest</code> or <code>load</code> fails there, the log gets no row, and the page still shows the last good day without a warning. You see that failure in Airflow.</li>
+</ul>
 <h2>The run log after a failed 31 March</h2>
 <p>The newest run comes first. Your own log looks different, because your dates and results are your own:</p>
 <pre><code class="language-text">select run_day, status from ops.pipeline_runs order by started_at desc limit 3

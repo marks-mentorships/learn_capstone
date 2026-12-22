@@ -126,7 +126,7 @@ uv run python tools/query.py try.sql
 └────────┘
 ```
 
-One join and one `sum`. `join` finds the listing of each booking, `where` keeps Hoi An, `sum` adds the nights. 58 is for the first week only.
+One join and one `sum`. `join` finds the listing of each booking, `where` keeps Hoi An, `sum` adds the nights. 58 is for the first week only. Delete `try.sql` when you are done with this stage.
 
 ## Common mistakes
 

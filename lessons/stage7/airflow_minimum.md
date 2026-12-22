@@ -146,13 +146,13 @@ ModuleNotFoundError: No module named 'pendulum_is_missing'
 
 This part is not checked. Do it after your DAG passes its check, and after you have loaded the quarter.
 
-In a second terminal tab, start the API from `~/learn_capstone/stack`:
+If the API is not running yet, start it in its own terminal tab, from `~/learn_capstone/stack`:
 
 ```bash
 uv run python source_api/server.py
 ```
 
-In the first tab, also from `~/learn_capstone/stack`:
+In your work tab, also from `~/learn_capstone/stack`:
 
 ```bash
 export AIRFLOW__CORE__DAGS_FOLDER="$PWD/dags"

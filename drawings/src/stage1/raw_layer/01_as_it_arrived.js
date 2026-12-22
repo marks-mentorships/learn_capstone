@@ -3,7 +3,7 @@
 // Reader gets: raw.city_sheet holds exactly what the file held, mistakes included, plus a load time.
 const rows=[['Hanoi','North','12.5'],['Hanio','North','12,5'],['Hanoi','North','12.5'],['Da Nang','Central','10'],['Hoi An','Central','9,5'],[' Saigon','South','11']];
 const Y=i=>370+i*75;
-highlight(285,422,85,52); highlight(1385,440,90,52);
+highlight(296,422,74,52); highlight(1385,440,90,52);
 text('the file',350,150,56); text('the table',1400,150,56);
 frame(50,200,600,620,'editor','city_sheet.csv');
 lines(['city;region;commission_pct',...rows.map(r=>r.join(';'))],100,310,38,75,'start');
