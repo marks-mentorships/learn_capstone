@@ -1,0 +1,113 @@
+topic: stage5
+questions:
+  - id: stage5_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A data test runs on good data. What does its query return?"
+    options:
+      a: "No rows at all"
+      b: "One row that says `true`"
+      c: "Every row that passed the rule"
+      d: "A count of the rows it checked"
+    answer: a
+    explanation: |
+      A data test is a query for bad rows. When there are none, it returns nothing and the test passes.
+    related_item: data_tests
+
+  - id: stage5_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`booking_id` has only the `unique` test. One row arrives with an empty id. What happens?"
+    options:
+      a: "`unique` fails, as empty is not a valid id"
+      b: "`unique` passes, as it skips empty values"
+      c: "dbt drops the row before the test starts"
+      d: "dbt stops with a compile error on the column"
+    answer: b
+    explanation: |
+      The SQL of `unique` has `where booking_id is not null`. A key needs `not_null` as well.
+    related_item: star_tests
+
+  - id: stage5_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A booking has `listing_id` 999, and `dim_listings` has no such listing. Which test catches it?"
+    options:
+      a: "`unique` on `booking_id`"
+      b: "`not_null` on `listing_id`"
+      c: "`relationships` on `listing_id`"
+      d: "`accepted_values` on `booking_id`"
+    answer: c
+    explanation: |
+      `relationships` checks that every `listing_id` in the fact table exists in `dim_listings`. The value 999 is not empty, so `not_null` passes.
+    related_item: star_tests
+
+  - id: stage5_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "The app sends booking 44 with the status `payed`. Which test catches it?"
+    options:
+      a: "`not_null` on `status`"
+      b: "`unique` on `status`"
+      c: "`relationships` on `listing_id`"
+      d: "`accepted_values` on `status`"
+    answer: d
+    explanation: |
+      `accepted_values` returns every status that is not in your list. `payed` is not empty, so `not_null` passes.
+    related_item: data_tests
+
+  - id: stage5_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Marketing reported 1.20M and sales 1.35M from the same `fct_bookings`. Why?"
+    options:
+      a: "Sales also counted the pending bookings"
+      b: "One of the two queries had a syntax error"
+      c: "A join in the sales query doubled some rows"
+      d: "Marketing had loaded fewer days than sales"
+    answer: a
+    explanation: |
+      Both queries were correct SQL with different rules. Marketing added up paid bookings. Sales added paid and pending, and both said revenue.
+    related_item: one_revenue_number
+
+  - id: stage5_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Booking 44 was made on 4 January and paid on 5 January. On which day does `mart_daily_revenue` count it?"
+    options:
+      a: "4 January, the day it was created"
+      b: "5 January, the day it was paid"
+      c: "The day the guest checks in"
+      d: "The day the pipeline loaded it"
+    answer: b
+    explanation: |
+      Revenue counts on `paid_date`. Counting on `created_date` keeps the same total but moves money to the wrong day.
+    related_item: mart_daily_revenue
+
+  - id: stage5_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A booking paid on 5 January is refunded on 6 January. You load 6 January and build again. What changes?"
+    options:
+      a: "6 January shows a negative amount for it"
+      b: "Nothing, because past days are never rebuilt"
+      c: "5 January goes down by the amount"
+      d: "5 and 6 January both go down by the amount"
+    answer: c
+    explanation: |
+      The booking is no longer paid, so its `revenue` is 0. It leaves the day it was paid on, and that old day goes down.
+    related_item: checkpoint_revenue
+
+  - id: stage5_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A test query ends with `where false`. What happens when the mart is wrong?"
+    options:
+      a: "It fails, because dbt compares the totals"
+      b: "It errors, because `false` is not allowed"
+      c: "It is skipped, because it reads no rows"
+      d: "It passes, because it can return no rows"
+    answer: d
+    explanation: |
+      A test fails only when its query returns a row. `where false` never returns one, so the test can never fail and protects nothing.
+    related_item: revenue_matches_raw

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Data tests</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Data tests</h1>
+<p><code>dbt build</code> can finish without an error and still publish a wrong number. A data test is how you catch that.</p>
+<p><img alt="Data flows from raw to staging to the star, then meets a gate of data tests. Booking 44 with the status 'payed' fails at the gate, and mart_daily_revenue is not rebuilt, so it keeps yesterday's numbers" src="../../images/stage5/data_tests/01_gate.png" /></p>
+<h2>A data test is a query that returns bad rows</h2>
+<p>A <strong>data test</strong> is a query that looks for rows that break a rule. No rows means the test passes. One row or more means it fails.</p>
+<p>You do not write the query for common rules. You name the test in a <code>.yml</code> file, and dbt writes the SQL.</p>
+<h2>The four built-in tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>The mistake it catches here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>unique</code></td>
+<td>a join doubled a row: booking 44 is in <code>fct_bookings</code> twice</td>
+</tr>
+<tr>
+<td><code>not_null</code></td>
+<td>a value is missing: a listing has no <code>region</code>, because its city is not in the sheet</td>
+</tr>
+<tr>
+<td><code>relationships</code></td>
+<td>a booking points at a listing that <code>dim_listings</code> does not have</td>
+</tr>
+<tr>
+<td><code>accepted_values</code></td>
+<td>a value nobody planned for: the status <code>payed</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Keys need unique and not_null</h2>
+<p>This is the SQL dbt writes for <code>unique</code> on <code>fct_bookings.booking_id</code>:</p>
+<pre><code class="language-sql">select
+    booking_id as unique_field,
+    count(*) as n_records
+
+from &quot;homestay&quot;.&quot;analytics&quot;.&quot;fct_bookings&quot;
+where booking_id is not null
+group by booking_id
+having count(*) &gt; 1
+</code></pre>
+<p>Look at <code>where booking_id is not null</code>. <code>unique</code> skips empty values, so a booking with no id passes it. A <strong>key</strong> is the column that names one row. Give every key both <code>unique</code> and <code>not_null</code>.</p>
+<p><code>relationships</code> and <code>accepted_values</code> also let an empty value pass. That is why <code>fct_bookings.listing_id</code> gets <code>not_null</code> too.</p>
+<h2>dbt build tests each model before it goes on</h2>
+<p><code>dbt build</code> runs a model, then that model&rsquo;s tests, then the next model. If a test fails, dbt <strong>skips</strong> every model that depends on the tested one.</p>
+<p><code>dbt run</code> builds the models and runs <strong>no tests at all</strong>.</p>
+<h2>Data tests and code tests</h2>
+<p>A data test asks: are the rows that arrived today good? It runs on every load.</p>
+<p>A test on code asks: does my function still do its job after I changed it? It runs on every push. You write those in Stage 9. You need both.</p>
+<h2>data_tests and arguments in YAML</h2>
+<p>Tests go in a list called <code>data_tests:</code>, under a column. A test with no settings is one word. A test with settings gets its own lines, and the settings go under <code>arguments:</code>.</p>
+<pre><code class="language-yaml">version: 2
+
+models:
+  - name: fct_bookings
+    columns:
+      - name: booking_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pending, paid, cancelled, refunded]
+</code></pre>
+<p>Each level is two spaces further in than the one above.</p>
+<h2>Worked example: the status payed</h2>
+<p>Say the app sends booking 44 with the status <code>payed</code>. The bad value is in <code>raw.bookings</code>, and it travels through staging into <code>fct_bookings</code>. <code>accepted_values</code> on <code>status</code> compiles to this:</p>
+<pre><code class="language-sql">with all_values as (
+
+    select
+        status as value_field,
+        count(*) as n_records
+
+    from &quot;homestay&quot;.&quot;analytics&quot;.&quot;fct_bookings&quot;
+    group by status
+
+)
+
+select *
+from all_values
+where value_field not in (
+    'pending','paid','cancelled','refunded'
+)
+</code></pre>
+<p>The query returns one row, for the value <code>payed</code>. So dbt says <code>FAIL 1</code>. The 1 counts rows the test query returned: one bad value, however many bookings have it.</p>
+<p>These are lines from <code>uv run dbt build</code>, run in <code>stack/transform</code> with the first week loaded. The time stamps are cut off.</p>
+<pre><code>9 of 18 FAIL 1 accepted_values_fct_bookings_status__pending__paid__cancelled__refunded  [FAIL 1 in 0.06s]
+...
+17 of 18 SKIP relation analytics.mart_daily_revenue ............................ [SKIP]
+18 of 18 SKIP test assert_revenue_matches_raw .................................. [SKIP]
+...
+Done. PASS=15 WARN=0 ERROR=1 SKIP=2 NO-OP=0 REUSED=0 TOTAL=18
+</code></pre>
+<p><code>mart_daily_revenue</code> was not rebuilt. It still adds up to 18756.02, the number from the last good build. You build that table in the next exercises.</p>
+<p><code>fct_bookings</code> was rebuilt and does hold the bad row. The gate protects what comes after the failed test, not what comes before it.</p>
+<h3>The trap: dbt run</h3>
+<p>With the same bad data, <code>uv run dbt run</code> ends with <code>Completed successfully</code>. The total in <code>mart_daily_revenue</code> goes from 18756.02 to <strong>18511.76</strong>. Booking 44 paid 244.26, and it is gone from revenue with no error.</p>
+<p>Use <code>dbt build</code> when people will read the result.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Giving a key only <code>unique</code>. A row with an empty key passes.</li>
+<li>Running <code>dbt run</code> and thinking the data was tested.</li>
+<li>Writing <code>values:</code> straight under <code>accepted_values:</code>. It goes under <code>arguments:</code>.</li>
+<li>Reading <code>FAIL 1</code> as &ldquo;one bad booking&rdquo;. It is one row from the test query.</li>
+</ul>
+<p>The dbt course has more on tests. This project needs only these four.</p>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

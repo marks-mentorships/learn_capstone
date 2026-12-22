@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>One revenue number</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>One revenue number</h1>
+<h2>Both queries were right</h2>
+<p>Hoa in marketing said the quarter made 1.20M dollars. Bao in sales said 1.35M. Linh asked which one is true.</p>
+<p>Both queries ran without an error. Hoa added up <strong>paid</strong> bookings. Bao added up <strong>paid and pending</strong> bookings. Both called the result &ldquo;revenue&rdquo;.</p>
+<p><img alt="Before: marketing sums paid bookings and shows 1.20M, sales sums paid and pending bookings and shows 1.35M, both from fct_bookings. After: both read mart_daily_revenue, where the rule is paid bookings on the day paid, and both show 1.20M" src="../../images/stage5/one_revenue_number/01_one_rule.png" /></p>
+<p>These totals are for the whole quarter, which you load in Stage 6. With only the first week loaded, the same two rules give 18756.02 and 23190.36.</p>
+<h2>A metric is a rule</h2>
+<p>A <strong>metric</strong> is a number with a written rule. The rule says three things:</p>
+<ol>
+<li>Which rows count.</li>
+<li>Which column you add up.</li>
+<li>Which date the number belongs to.</li>
+</ol>
+<p>&ldquo;Revenue&rdquo; is only a name. Two people can give it two rules.</p>
+<h2>Our rule</h2>
+<p>Revenue is the <code>amount</code> of bookings with the status <code>paid</code>, counted on the day of <code>paid_at</code>.</p>
+<p>A pending booking is not revenue: no money has arrived. Booking 44 was made on 4 January and paid on 5 January. It counts on <strong>5 January</strong>.</p>
+<h2>What a refund does</h2>
+<p>A refunded booking is no longer <code>paid</code>, so it leaves the total. It leaves the day it was <strong>paid</strong> on. An old day can go down.</p>
+<p>Booking 31 paid 48.00 on 5 January and was refunded on 6 January. This is Hanoi on 5 January in <code>mart_daily_revenue</code>, before and after loading 6 January:</p>
+<table>
+<thead>
+<tr>
+<th>Loaded up to</th>
+<th>Status of booking 31</th>
+<th>revenue</th>
+<th>paid_bookings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 January</td>
+<td>paid</td>
+<td>550.52</td>
+<td>4</td>
+</tr>
+<tr>
+<td>6 January</td>
+<td>refunded</td>
+<td>502.52</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>We accept this and we say so to the people who read the number. A report printed on the 5th does not match one printed on the 6th, and both are right for their day.</p>
+<h2>Write the rule once</h2>
+<p>In Stage 4 you gave <code>fct_bookings</code> a <code>revenue</code> column:</p>
+<pre><code class="language-sql">case when status = 'paid' then amount else 0 end as revenue
+</code></pre>
+<p>Every later model adds up <code>revenue</code>. Nobody types the status rule again. A <strong>mart</strong> is a table built for readers. <code>mart_daily_revenue</code> has one row per day and city, and everybody reads it.</p>
+<p>A day with no payments must still have its rows, with 0. So you start from all days and all cities, and attach the sums to them.</p>
+<h2>Worked example: three rows, three sums</h2>
+<p>Three real rows from <code>fct_bookings</code>. They look the same with one week or the whole quarter loaded:</p>
+<table>
+<thead>
+<tr>
+<th>booking_id</th>
+<th>status</th>
+<th>amount</th>
+<th>revenue</th>
+<th>paid_date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>31</td>
+<td>refunded</td>
+<td>48.00</td>
+<td>0.00</td>
+<td>2020-01-05</td>
+</tr>
+<tr>
+<td>44</td>
+<td>paid</td>
+<td>244.26</td>
+<td>244.26</td>
+<td>2020-01-05</td>
+</tr>
+<tr>
+<td>46</td>
+<td>pending</td>
+<td>147.14</td>
+<td>0.00</td>
+<td>(empty)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">with three as (
+    select * from analytics.fct_bookings where booking_id in (31, 44, 46)
+)
+
+select
+    sum(amount) filter (where status = 'paid') as marketing,
+    sum(amount) filter (where status in ('paid', 'pending')) as sales,
+    sum(revenue) as agreed
+from three
+</code></pre>
+<p><code>filter (where ...)</code> makes one <code>sum</code> look at only some of the rows.</p>
+<pre><code>┌───────────────┬───────────────┬───────────────┐
+│   marketing   │     sales     │    agreed     │
+│ decimal(38,2) │ decimal(38,2) │ decimal(38,2) │
+├───────────────┼───────────────┼───────────────┤
+│        244.26 │        391.40 │        244.26 │
+└───────────────┴───────────────┴───────────────┘
+</code></pre>
+<p>Sales is higher by 147.14, the pending booking. The refunded booking is in none of the three.</p>
+<h2>Prove it: compare the end with the beginning</h2>
+<p>A join can double a booking. A filter can drop one. So the last test adds up the paid amounts in <code>raw.bookings</code>, adds up <code>revenue</code> in <code>mart_daily_revenue</code>, and fails when they differ. In raw, <code>amount</code> is text, so you cast it first.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Counting on <code>created_date</code>.</strong> This is the quiet one. The total stays 18756.02 for the first week, so the raw-against-mart test <strong>passes</strong>. But the days are wrong: on 5 January Hanoi shows 346.52 instead of 502.52.</li>
+<li>Thinking the raw-against-mart test proves every row. It compares two totals only. Money on the wrong day or in the wrong city still passes.</li>
+<li>Using an inner join from days to payments. A day with no payments disappears from the chart.</li>
+<li>Writing <code>status = 'paid'</code> again in every query, instead of adding up <code>revenue</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
