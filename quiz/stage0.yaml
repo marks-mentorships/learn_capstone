@@ -1,0 +1,113 @@
+topic: stage0_setup
+questions:
+  - id: stage0_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You edit `pipeline/config.py` for your exercise. In which folder is that file?"
+    options:
+      a: "~/learn_capstone/stack"
+      b: "~/learn_capstone/solutions"
+      c: "~/learn_capstone/originals"
+      d: "~/learn_capstone/lessons"
+    answer: a
+    explanation: |
+      `stack/` is your project, and you edit files only there. `solutions/` holds the finished files and `originals/` the untouched scaffolds.
+    related_item: stack_tour
+
+  - id: stage0_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`CITY` is not set. What does `os.environ.get(\"CITY\", \"Hanoi\")` return?"
+    options:
+      a: "`None`, with no error"
+      b: "`Hanoi`"
+      c: "An empty string"
+      d: "A `KeyError`"
+    answer: b
+    explanation: |
+      The second argument is the default. `get` returns it when the variable is missing.
+    related_item: configure_stack
+
+  - id: stage0_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You run `CITY=Hue uv run python app.py`, and the script prints `os.environ.get(\"CITY\", \"Hanoi\")`. What do you see?"
+    options:
+      a: "`Hanoi`, the default"
+      b: "Both values"
+      c: "`Hue`"
+      d: "Nothing at all"
+    answer: c
+    explanation: |
+      A variable in front of the command is passed to that program. When the variable is set, its value wins over the default.
+    related_item: stack_tour
+
+  - id: stage0_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why does a test point the stack at a different warehouse from yours?"
+    options:
+      a: "DuckDB cannot open a file a second time"
+      b: "Tests only run on an empty database server"
+      c: "Your warehouse is too large to read"
+      d: "So a test cannot change your own data"
+    answer: d
+    explanation: |
+      A test writes and breaks data on purpose. With `HOMESTAY_DB` set to a temporary file, your own warehouse stays as it was.
+    related_item: configure_stack
+
+  - id: stage0_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "An old file of yours has a mistake. Which check can notice it?"
+    options:
+      a: "A checkpoint, because it uses your own files and warehouse"
+      b: "Any later exercise check, because it runs all your old files too"
+      c: "Only the old exercise, and only after you reset the file"
+      d: "No check, because every check uses finished versions of your files"
+    answer: a
+    explanation: |
+      An exercise check uses a temporary copy with finished versions of your other files. A checkpoint reads your real files and your real warehouse.
+    related_item: stack_tour
+
+  - id: stage0_06
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You press `s` to skip an exercise. What should you do next?"
+    options:
+      a: "Nothing, the course writes the finished file into `stack/` for you when you skip"
+      b: "Copy the file from `solutions/` to the same path in `stack/`"
+      c: "Delete the unfinished file from `stack/`, so checkpoints ignore it"
+      d: "Copy the file from `originals/` over your own file in `stack/`"
+    answer: b
+    explanation: |
+      Skipping does not change any file. Later work needs the finished one, and `originals/` holds only the unfinished scaffold.
+    related_item: stack_tour
+
+  - id: stage0_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "An answer has `\"total\": 26`, `\"total_pages\": 3` and `\"page\": 1`. How many bookings are in `data`?"
+    options:
+      a: "26"
+      b: "3"
+      c: "10"
+      d: "1"
+    answer: c
+    explanation: |
+      The API sends at most 10 bookings in one page. `total` counts the bookings on all pages together.
+    related_item: meet_the_api
+
+  - id: stage0_08
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`curl` says it could not connect to 127.0.0.1 port 8765. What does this mean?"
+    options:
+      a: "The API found no bookings for the days you asked about"
+      b: "The address needs quotes, so the shell split it in two"
+      c: "Your internet connection is down, so the API is unreachable"
+      d: "No program is listening there: the API is not running"
+    answer: d
+    explanation: |
+      `127.0.0.1` is your own computer, so the internet plays no part. Start the API in its own tab and leave it open.
+    related_item: meet_the_api
