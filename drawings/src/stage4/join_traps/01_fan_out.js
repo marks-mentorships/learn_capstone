@@ -2,7 +2,7 @@
 // out: images/stage4/join_traps/01_fan_out.png
 // Reader gets: one listing that matches three sheet rows becomes three rows, and its revenue is counted three times.
 highlight(1335,890,560,90);
-const box=(x,y,w,s,sub)=>{rect(x,y,w,110); text(s,x+w/2,y+55,40); if(sub) text(sub,x+w/2,y+95,34,'middle',GREY);};
+const box=(x,y,w,s,sub)=>{rect(x,y,w,135); text(s,x+w/2,y+55,40); if(sub) text(sub,x+w/2,y+105,34,'middle',GREY);};
 text('1 listing',300,130,52);
 text('3 sheet rows for Hanoi',1000,130,52);
 text('3 result rows',1635,130,52);
