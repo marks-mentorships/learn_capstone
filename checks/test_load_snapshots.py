@@ -17,8 +17,9 @@ def load(source):
         with connect() as con:
             return load_snapshots(con, source)
     except duckdb.Error as error:
-        first = str(error).splitlines()[0]
-        pytest.fail(f"DuckDB could not load the files. city_sheet.csv is separated by semicolons: pass the delimiter to load_csv(). DuckDB said: {first}")
+        reason = str(error).splitlines()[0].split(' "')[0].strip()
+    # outside `except`, so the learner sees this message and not the chained traceback
+    pytest.fail(f"DuckDB could not load the files. city_sheet.csv is separated by semicolons: pass the delimiter to load_csv(). DuckDB said: {reason}")
 
 
 def test_all_three_files_load(source):
