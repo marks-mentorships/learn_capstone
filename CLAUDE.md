@@ -137,18 +137,32 @@ Style:
 
 Never run the pipeline in the repo's own `stack/`, and never solve an exercise there. Its files are the scaffolds, several agents share it, and a DuckDB file allows one writer. Work in a copy with the solutions in place. `BOX` is a folder of your own, outside the repo. Give every agent its own API port: 8800 + the stage number.
 
+Once, to make the copy:
+
 ```bash
-REPO=~/learn_capstone           # the absolute path of the repo
+REPO=/absolute/path/of/learn_capstone
 BOX=/absolute/path/of/your/scratch/box
+mkdir -p $BOX
 rsync -a --exclude .venv --exclude .git --exclude node_modules --exclude warehouse --exclude progress.txt $REPO/ $BOX/
 cp -R $BOX/solutions/. $BOX/stack/
+```
 
-# in every new shell
+Save this as `$BOX/env.sh`, with your own paths and `N` replaced:
+
+```bash
+export REPO=/absolute/path/of/learn_capstone BOX=/absolute/path/of/your/scratch/box
 export PATH=$REPO/.venv/bin:$PATH PYTHONPATH=$BOX AIRFLOW_HOME=$BOX/airflow HOMESTAY_API=http://127.0.0.1:880N
 unset HOMESTAY_DB VIRTUAL_ENV
 cd $BOX/stack
-python source_api/server.py --port 880N          # leave it running; stop it when you are done
+```
+
+An agent's shell forgets its variables after every call, so start every call with `source /absolute/path/of/your/scratch/box/env.sh`. Then:
+
+```bash
+python -m pipeline.config       # first: both lines must show your copy and your port
+python source_api/server.py --port 880N > $BOX/api.log 2>&1 &  echo $! > $BOX/api.pid
 python -m pipeline.backfill --from 2020-01-01 --to 2020-03-31       # about a minute: the whole quarter
+kill $(cat $BOX/api.pid)        # when you are done; stop only your own process
 ```
 
 - In the copy, run `python ...`, `dbt ...` and `streamlit ...` without `uv run`. `uv run` would install a second environment of 825 MB there. In the lesson, print the command as the learner types it: with `uv run`, and with port 8765.
