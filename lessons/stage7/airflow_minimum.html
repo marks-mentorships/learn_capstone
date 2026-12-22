@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The Airflow you need for this project</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>The Airflow you need for this project</h1>
+<p><strong>Airflow</strong> is a program that starts other programs on a schedule. This page covers only what <code>homestay_daily</code> needs.</p>
+<h2>What <code>run_daily</code> cannot do</h2>
+<p><code>run_daily.py</code> runs the three steps of one day, in order. It stops at the first failure. That is all it does.</p>
+<ul>
+<li>It does not start itself. Somebody must type the command every morning.</li>
+<li>It does not try again. If the API is down for one minute, the day is missing until Tuan notices.</li>
+<li>It does not show you last month&rsquo;s runs. Your <code>ops.pipeline_runs</code> table records them, but you have to query it.</li>
+</ul>
+<p>Airflow does these three things.</p>
+<p><img alt="run_daily.py runs ingest, load and transform, started by hand. The DAG runs the same three steps as three tasks with 2 retries each, started by a clock every day at 01:00." src="../../images/stage7/airflow_minimum/01_runner_vs_dag.png" /></p>
+<h2>DAG, task, operator, dependency</h2>
+<ul>
+<li>A <strong>task</strong> is one unit of work, such as &ldquo;load the files&rdquo;.</li>
+<li>An <strong>operator</strong> is a ready-made kind of task. You create a task from an operator.</li>
+<li>A <strong>dependency</strong> says which task waits for which. In <code>first &gt;&gt; second</code>, <code>second</code> starts after <code>first</code> succeeds.</li>
+<li>A <strong>DAG</strong> is the set of tasks and dependencies, plus a schedule. The letters mean directed acyclic graph: the arrows have a direction and never form a circle.</li>
+</ul>
+<p>A DAG is written in a Python file. Yours is <code>stack/dags/homestay_daily.py</code>.</p>
+<h2><code>BashOperator</code> runs a command</h2>
+<p><code>BashOperator</code> creates a task that runs one shell command.</p>
+<pre><code class="language-python">BashOperator(task_id=&quot;ingest&quot;, bash_command=&quot;...&quot;, cwd=STACK_DIR)
+</code></pre>
+<p><code>task_id</code> is the name of the task. <code>bash_command</code> is the command. <code>cwd</code> is the folder the command runs in. Without <code>cwd</code>, <code>python -m pipeline.steps</code> cannot find the <code>pipeline</code> package.</p>
+<p>A command can contain <code>{{ ds }}</code>. Airflow replaces it with the date of the run, just before the task starts. The next lesson explains which date that is.</p>
+<h2>Keep the DAG thin</h2>
+<p>The DAG holds the schedule, the order and the retries. The logic stays in <code>pipeline/</code>. Each task calls one step:</p>
+<pre><code class="language-bash">uv run python -m pipeline.steps ingest --day 2020-01-08
+</code></pre>
+<p>So you can run any step by hand, without Airflow. A fix in <code>pipeline/</code> also fixes the scheduled run.</p>
+<h2>Retries and <code>default_args</code></h2>
+<p>A <strong>retry</strong> is another try after a failure. <code>default_args</code> is a dictionary of settings that every task in the DAG gets:</p>
+<pre><code class="language-python">default_args={&quot;retries&quot;: 2, &quot;retry_delay&quot;: timedelta(minutes=5)}
+</code></pre>
+<p>2 retries means up to 3 attempts: the first try and two more. <code>retry_delay</code> is the wait between them.</p>
+<h2>A task whose upstream failed does not run</h2>
+<p>The tasks before a task are its <strong>upstream</strong> tasks. When one of them fails for good, the task after it does not start.</p>
+<p>We ran a small DAG with <code>first &gt;&gt; second &gt;&gt; third</code>, where the command of <code>second</code> is <code>exit 1</code>, with 2 retries. Airflow tried <code>second</code> three times. These were the final states (columns trimmed):</p>
+<pre><code class="language-text">task_id    state
+first      success
+second     failed
+third      upstream_failed
+</code></pre>
+<p><code>third</code> never ran. In your DAG, this is why a failed <code>load</code> cannot be followed by a <code>transform</code> on half-loaded data.</p>
+<h2>Read a DAG without running Airflow</h2>
+<p><strong>DagBag</strong> reads a folder of DAG files the way Airflow does. It needs no scheduler and no database. These are the parts you need for the test:</p>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bag.import_errors</code></td>
+<td>a dictionary: file path to error text. Empty when every file imports</td>
+</tr>
+<tr>
+<td><code>bag.dags["homestay_daily"]</code></td>
+<td>the DAG with that id</td>
+</tr>
+<tr>
+<td><code>dag.tasks</code></td>
+<td>the list of tasks</td>
+</tr>
+<tr>
+<td><code>dag.get_task("ingest")</code></td>
+<td>one task</td>
+</tr>
+<tr>
+<td><code>task.downstream_task_ids</code></td>
+<td>a set of the task ids that come right after it</td>
+</tr>
+<tr>
+<td><code>task.bash_command</code></td>
+<td>the command as written, with <code>{{ ds }}</code> not yet filled in</td>
+</tr>
+</tbody>
+</table>
+<p>A file that cannot be imported does <strong>not</strong> raise an error in your code. It only lands in <code>bag.import_errors</code>. A test that never looks there can pass while the DAG is gone.</p>
+<p>Importing Airflow creates the folder <code>~/airflow/logs</code>. That is harmless. You may also see log lines and a warning about the locale. They are harmless too.</p>
+<h2>Worked example</h2>
+<p>Make a folder outside the project, with a one-task DAG in it:</p>
+<pre><code class="language-bash">mkdir -p ~/airflow_demo/dags
+</code></pre>
+<p>Save this as <code>~/airflow_demo/dags/hello.py</code>:</p>
+<pre><code class="language-python">import pendulum
+from airflow.providers.standard.operators.bash import BashOperator
+from airflow.sdk import DAG
+
+with DAG(dag_id=&quot;hello&quot;, schedule=None, start_date=pendulum.datetime(2020, 1, 1, tz=&quot;UTC&quot;)):
+    BashOperator(task_id=&quot;say_day&quot;, bash_command=&quot;echo {{ ds }}&quot;)
+</code></pre>
+<p><code>schedule=None</code> means no schedule. Save this as <code>~/airflow_demo/read_dag.py</code>:</p>
+<pre><code class="language-python">from pathlib import Path
+
+from airflow.dag_processing.dagbag import DagBag
+
+bag = DagBag(str(Path(__file__).parent / &quot;dags&quot;))
+print(&quot;errors:&quot;, bag.import_errors)
+dag = bag.dags[&quot;hello&quot;]
+print(&quot;tasks:&quot;, [task.task_id for task in dag.tasks])
+print(&quot;command:&quot;, dag.get_task(&quot;say_day&quot;).bash_command)
+</code></pre>
+<p>Run it from <code>~/learn_capstone/stack</code>:</p>
+<pre><code class="language-bash">uv run python ~/airflow_demo/read_dag.py
+</code></pre>
+<p>Airflow prints a log line first. Then:</p>
+<pre><code class="language-text">errors: {}
+tasks: ['say_day']
+command: echo {{ ds }}
+</code></pre>
+<p>Nothing ran. DagBag only read the file.</p>
+<p>Now change <code>import pendulum</code> in <code>hello.py</code> to <code>import pendulum_is_missing as pendulum</code> and run the script again. It ends with <code>KeyError: 'hello'</code>, because the DAG was never created. The reason is in <code>bag.import_errors</code>. The last line of that error text is:</p>
+<pre><code class="language-text">ModuleNotFoundError: No module named 'pendulum_is_missing'
+</code></pre>
+<h2>Optional: run one day for real</h2>
+<p>This part is not checked. Do it after your DAG passes its check, and after you have loaded the quarter.</p>
+<p>In a second terminal tab, start the API from <code>~/learn_capstone/stack</code>:</p>
+<pre><code class="language-bash">uv run python source_api/server.py
+</code></pre>
+<p>In the first tab, also from <code>~/learn_capstone/stack</code>:</p>
+<pre><code class="language-bash">export AIRFLOW__CORE__DAGS_FOLDER=&quot;$PWD/dags&quot;
+uv run airflow db migrate
+uv run airflow dags test homestay_daily 2020-01-09
+</code></pre>
+<p>The first line tells Airflow where your DAG files are. <code>db migrate</code> creates Airflow&rsquo;s own database in <code>~/airflow</code>. <code>dags test</code> runs the three tasks once, now, with <code>{{ ds }}</code> set to the date you give. It does not wait for the schedule.</p>
+<p>The output is long. Look for these two parts (the lines are shortened):</p>
+<pre><code class="language-text">2020-01-09: 26 bookings changed
+DagRun Finished: dag_id=homestay_daily, logical_date=2020-01-09 00:00:00+00:00, ... state=success, ...
+</code></pre>
+<p>After the success line you may see a long traceback that ends in <code>MissingGreenlet</code>. It comes from closing Airflow&rsquo;s database. The run has already succeeded.</p>
+<p>If the API is not running, <code>ingest</code> fails and Airflow waits 5 minutes before each retry. Press <code>Ctrl+C</code>, start the API and run the command again.</p>
+<p>Stop the API with <code>Ctrl+C</code> when you are done.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Putting SQL or Python logic in the DAG file. Then <code>run_daily</code> and the DAG can give different numbers.</li>
+<li>Reading &ldquo;2 retries&rdquo; as 2 attempts. It is 3.</li>
+<li>Testing only that <code>DagBag</code> returns an object. It always does, also when your file is broken.</li>
+<li>Leaving out <code>cwd</code>. The command then runs in a temporary folder and cannot find your code.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

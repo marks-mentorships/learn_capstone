@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Which day does a run load?</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Which day does a run load?</h1>
+<p>A scheduled run starts at some time. It must load one day of bookings. These are not the same date.</p>
+<h2>A day can only be loaded when it is over</h2>
+<p>On 10 January at 00:00, the 10th has only begun. Bao can still sell a booking at 23:00. A run can load the 10th completely only after the 10th ends. So the run that loads 10 January starts on 11 January.</p>
+<h2>The data interval</h2>
+<p>A schedule is a clock that ticks. The <strong>data interval</strong> of a run goes from the previous tick to this one. The run starts when its interval <strong>ends</strong>.</p>
+<p>Your DAG uses this schedule:</p>
+<pre><code class="language-python">CronDataIntervalTimetable(&quot;0 1 * * *&quot;, timezone=&quot;UTC&quot;)
+</code></pre>
+<p><code>"0 1 * * *"</code> is <strong>cron</strong> text: minute 0, hour 1, every day. So the clock ticks at 01:00 UTC.</p>
+<p>The run that starts on 11 January at 01:00 covers 10 January 01:00 to 11 January 01:00. <strong><code>ds</code></strong> is the date where the interval starts, as text: <code>2020-01-10</code>.</p>
+<p><img alt="A time line with ticks at 01:00 on 10, 11 and 12 January. The interval from the 10th to the 11th is highlighted. The run starts at its end, and ds is the date at its start: 2020-01-10." src="../../images/stage7/which_day/01_data_interval.png" /></p>
+<p>The interval only picks the date. Your pipeline does not load &ldquo;01:00 to 01:00&rdquo;. <code>ingest --day 2020-01-10</code> asks the API for the calendar day 10 January.</p>
+<h2>The trap: <code>"@daily"</code> and plain cron text</h2>
+<p>In Airflow 3, <code>schedule="@daily"</code> and <code>schedule="0 1 * * *"</code> make runs <strong>without</strong> an interval. Start and end are the same moment. <code>ds</code> is the day the run starts.</p>
+<p>So a run that starts on 11 January loads the 11th, which has only begun. The run is green and the bookings of the day are missing. No error message tells you.</p>
+<p>In Airflow 2, the same text gave the day before. Old examples on the internet still assume that, so they mislead.</p>
+<h2><code>{{ ds }}</code>, not today&rsquo;s date</h2>
+<p><code>{{ ds }}</code> is a placeholder in the command. Airflow fills it in when the task runs:</p>
+<pre><code class="language-python">bash_command=&quot;python -m pipeline.steps ingest --day {{ ds }}&quot;
+</code></pre>
+<p>Each run keeps its own <code>ds</code>. If Tuan reruns the run for 10 January a week later, <code>ds</code> is still <code>2020-01-10</code>.</p>
+<p><code>date.today()</code> gives the date of the computer now. A rerun would load a different day each time. Here is the same step for a date with no bookings in our data:</p>
+<pre><code class="language-bash">uv run python -m pipeline.steps ingest --day 2026-12-22
+</code></pre>
+<pre><code class="language-text">2026-12-22: 0 bookings changed
+</code></pre>
+<p>The exit code is 0, so a scheduler counts this as a success. The expected 10 January would have brought real rows.</p>
+<h2><code>catchup=False</code> and <code>max_active_runs=1</code></h2>
+<p>With <code>catchup=True</code>, a scheduler creates one run for every missed tick since <code>start_date</code>. For this DAG that is 91 runs. With <code>catchup=False</code>, it skips the old ticks and goes on from the latest one.</p>
+<p>Your DAG also has an <code>end_date</code> in 2020, because the data ends there. With <code>catchup=False</code>, switching it on in a scheduler today would create no runs.</p>
+<p><code>max_active_runs=1</code> allows one run of this DAG at a time. A DuckDB file lets only one program write, so two runs at once would fail.</p>
+<h2>Worked example</h2>
+<p>Two schedules, both ticking at 01:00. We asked Airflow 3.4.1 for the run that starts on 11 January at 01:00:</p>
+<table>
+<thead>
+<tr>
+<th>Schedule</th>
+<th>Run starts</th>
+<th>Interval start</th>
+<th><code>ds</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CronDataIntervalTimetable("0 1 * * *", timezone="UTC")</code></td>
+<td>11 Jan 01:00</td>
+<td>10 Jan 01:00</td>
+<td><code>2020-01-10</code></td>
+</tr>
+<tr>
+<td><code>"0 1 * * *"</code> (plain text)</td>
+<td>11 Jan 01:00</td>
+<td>11 Jan 01:00</td>
+<td><code>2020-01-11</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>"@daily"</code> behaves like the second row, but ticks at 00:00. Its run that starts on 11 January at 00:00 has <code>ds</code> <code>2020-01-11</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Writing <code>schedule="@daily"</code> because an old example does.</li>
+<li>Thinking <code>ds</code> is the day the run starts. With your timetable it is the day before.</li>
+<li>Calling <code>date.today()</code> in a DAG or a pipeline step.</li>
+<li>Writing <code>{{ ds }}</code> inside an f-string. Python turns <code>{{</code> into <code>{</code>, and Airflow no longer sees the placeholder.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

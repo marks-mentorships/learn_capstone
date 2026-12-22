@@ -1,0 +1,113 @@
+topic: stage7
+questions:
+  - id: stage7_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`run_daily.py` already runs the three steps in order. What does the Airflow DAG add?"
+    options:
+      a: "It starts the steps on a schedule and retries failures"
+      b: "It rewrites the SQL of the dbt models so they finish sooner"
+      c: "It checks the revenue number against the raw bookings for you"
+      d: "It lets two runs write to the DuckDB file at the same moment"
+    answer: a
+    explanation: |
+      The commands stay the same. Airflow adds the clock, the retries and the history of runs.
+    related_item: airflow_minimum
+
+  - id: stage7_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "The schedule is `CronDataIntervalTimetable(\"0 1 * * *\", timezone=\"UTC\")`. What is `ds` for the run that starts on 11 January 2020 at 01:00?"
+    options:
+      a: "`2020-01-10`"
+      b: "`2020-01-11`"
+      c: "`2020-01-09`"
+      d: "`2020-01-12`"
+    answer: a
+    explanation: |
+      The run covers 10 January 01:00 to 11 January 01:00. `ds` is the date where that interval starts.
+    related_item: which_day
+
+  - id: stage7_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In Airflow 3, a DAG has `schedule=\"@daily\"`. What is `ds` for the run that starts on 11 January 2020 at 00:00?"
+    options:
+      a: "`2020-01-10`"
+      b: "`2020-01-09`"
+      c: "`2020-01-11`"
+      d: "`2020-01-12`"
+    answer: c
+    explanation: |
+      `@daily` makes runs without an interval, so `ds` is the day the run starts. In Airflow 2 the same text gave the day before.
+    related_item: which_day
+
+  - id: stage7_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why does each task call `python -m pipeline.steps` and keep no logic in the DAG file?"
+    options:
+      a: "Airflow cannot import any Python package inside a DAG file"
+      b: "A `BashOperator` runs faster than the same code written in Python"
+      c: "The DAG file is read only once, when the project is first cloned"
+      d: "The same code then runs by hand and on the schedule"
+    answer: d
+    explanation: |
+      The logic lives in `pipeline/` once. You can run a step without Airflow, and a fix applies to both ways of running it.
+    related_item: homestay_dag
+
+  - id: stage7_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A task has `retries: 2` and fails every time. How many times does Airflow run it?"
+    options:
+      a: "2"
+      b: "3"
+      c: "1"
+      d: "4"
+    answer: b
+    explanation: |
+      The first try plus 2 retries makes 3 attempts.
+    related_item: checkpoint_dag
+
+  - id: stage7_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In `ingest >> load >> transform`, `load` fails on every try. What happens to `transform`?"
+    options:
+      a: "It runs on whatever data `ingest` left in the warehouse"
+      b: "It waits and then runs as part of the next day's run"
+      c: "It is retried twice and is then marked as a success"
+      d: "It does not run and is marked `upstream_failed`"
+    answer: d
+    explanation: |
+      A task starts only after its upstream tasks succeed. Airflow marks the rest `upstream_failed`.
+    related_item: checkpoint_dag
+
+  - id: stage7_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A DAG file has an import that fails. Your script creates a `DagBag` of that folder. What happens?"
+    options:
+      a: "`DagBag(...)` raises `ModuleNotFoundError` and your script stops"
+      b: "The DAG is missing and `bag.import_errors` says why"
+      c: "The DAG is in `bag.dags` but its list of tasks is empty"
+      d: "`DagBag` installs the missing package and reads the file again"
+    answer: b
+    explanation: |
+      Creating the `DagBag` does not raise. Check that `bag.import_errors` is empty in your test.
+    related_item: dag_test
+
+  - id: stage7_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A task runs `ingest` for `date.today()`. Tuan reruns a failed run from last week. What happens?"
+    options:
+      a: "The rerun loads the day of the failed run, as Airflow remembers it"
+      b: "Airflow stops the task, because `date.today()` is not allowed"
+      c: "The rerun loads the date of the rerun, not the day that failed"
+      d: "The rerun loads every day from the failed one up to today"
+    answer: c
+    explanation: |
+      `date.today()` reads the computer's clock when the code runs. `{{ ds }}` belongs to the run and stays the same on every rerun.
+    related_item: which_day
