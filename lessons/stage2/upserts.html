@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rows that change: the upsert</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Rows that change: the upsert</h1>
+<h2>Bookings change</h2>
+<p>User 5 books listing 2. That is booking 44. The API shows it twice, once on each day it changed:</p>
+<table>
+<thead>
+<tr>
+<th>Window</th>
+<th>booking_id</th>
+<th>status</th>
+<th>amount</th>
+<th>paid_at</th>
+<th>updated_at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 January</td>
+<td>44</td>
+<td>pending</td>
+<td>244.26</td>
+<td></td>
+<td>2020-01-04T10:03:49Z</td>
+</tr>
+<tr>
+<td>5 January</td>
+<td>44</td>
+<td>paid</td>
+<td>244.26</td>
+<td>2020-01-05T10:03:49Z</td>
+<td>2020-01-05T10:03:49Z</td>
+</tr>
+</tbody>
+</table>
+<p><code>raw.bookings</code> must hold one row per booking: its latest version.</p>
+<h2>Why not append, or replace everything</h2>
+<p><strong>Append</strong> adds every row you receive. 4 January sends 17 rows and 5 January sends 23. That is 40 rows, but only 37 bookings: 44, 48 and 56 are in both days. <strong>The trap:</strong> no error appears, and a count of bookings is now 3 too high.</p>
+<p><strong>Replace all</strong> deletes the table and loads it again. Then you need the whole history every day, and it grows every day.</p>
+<h2>Upsert: insert or update by key</h2>
+<p>An <strong>upsert</strong> inserts a row when its key is new, and updates the row when the key exists. The key here is <code>booking_id</code>.</p>
+<p><img alt="raw.bookings before and after loading 5 January. Booking 44 changes from pending to paid and new bookings appear. The old pending version arriving again is crossed out, because it is older." src="../../images/stage2/upserts/01_upsert.png" /></p>
+<h2>on conflict, line by line</h2>
+<pre><code class="language-sql">insert into b values (?, ?, ?)
+on conflict (booking_id) do update set
+    status = excluded.status,
+    updated_at = excluded.updated_at
+where excluded.updated_at &gt;= b.updated_at
+</code></pre>
+<ul>
+<li><code>insert into b values (?, ?, ?)</code>: a normal insert. Each <code>?</code> gets a value from Python.</li>
+<li><code>on conflict (booking_id)</code>: what to do when this <code>booking_id</code> is already there. This needs a primary key or unique constraint on the column.</li>
+<li><code>do update set</code>: change the existing row, one line per column.</li>
+<li><code>excluded</code>: the new row, the one that could not be inserted. <code>b</code> is the row already in the table.</li>
+<li><code>where ...</code>: update only when this is true.</li>
+</ul>
+<p><code>do nothing</code> in place of <code>do update set ...</code> keeps the first version for ever.</p>
+<h2>The guard against old versions</h2>
+<p>Tuan may load 4 January again, for example after a fix. The API then sends booking 44 as <code>pending</code>. Without the <code>where</code> line, this old version overwrites the paid one.</p>
+<p>The guard keeps the row unless the new one is as new or newer. The API writes every time as <code>YYYY-MM-DDTHH:MM:SSZ</code>, so comparing the text compares the times.</p>
+<h2>Worked example</h2>
+<p>Save this as <code>upsert_demo.py</code> in any folder outside the course. It uses a database in memory, so your warehouse is not touched.</p>
+<pre><code class="language-python">import duckdb
+
+con = duckdb.connect()  # no file name: the database lives in memory
+con.execute(&quot;create table b (booking_id integer primary key, status varchar, updated_at varchar)&quot;)
+
+UPSERT = &quot;&quot;&quot;
+insert into b values (?, ?, ?)
+on conflict (booking_id) do update set
+    status = excluded.status,
+    updated_at = excluded.updated_at
+where excluded.updated_at &gt;= b.updated_at
+&quot;&quot;&quot;
+
+
+def show(label):
+    print(label, con.execute(&quot;select * from b&quot;).fetchall())
+
+
+con.execute(UPSERT, [44, &quot;paid&quot;, &quot;2020-01-05&quot;])
+show(&quot;start:      &quot;)
+con.execute(UPSERT, [44, &quot;pending&quot;, &quot;2020-01-04&quot;])
+show(&quot;older row:  &quot;)
+con.execute(UPSERT, [44, &quot;refunded&quot;, &quot;2020-01-06&quot;])
+show(&quot;newer row:  &quot;)
+</code></pre>
+<p>Run it with the course&rsquo;s Python:</p>
+<pre><code class="language-bash">uv run --project ~/learn_capstone python upsert_demo.py
+</code></pre>
+<pre><code class="language-text">start:       [(44, 'paid', '2020-01-05')]
+older row:   [(44, 'paid', '2020-01-05')]
+newer row:   [(44, 'refunded', '2020-01-06')]
+</code></pre>
+<p>The older row changed nothing. The newer row replaced the status.</p>
+<h2>Safe to repeat</h2>
+<p>A load is <strong>idempotent</strong> when running it twice leaves the same data as running it once. With the upsert and the guard, you can run any day again. After the first week is loaded, loading 4 January again adds no rows and keeps booking 44 paid.</p>
+<p>The command still prints <code>17 bookings changed</code>. That number is how many bookings the API sent for that day, not how many rows got a new value.</p>
+<p>The <a href="https://github.com/marks-mentorships/learn_ingestion">ingestion course</a> shows dlt, a tool that does this work for you.</p>
+<h2>Fetch first, then open the warehouse</h2>
+<p>A DuckDB file lets one program write at a time. A download can be slow. So fetch all the rows first, then open the file, save and close.</p>
+<p>A <strong>transaction</strong> is a group of changes that are saved together or not at all. <code>begin</code> starts it and <code>commit</code> saves it. If the program stops before <code>commit</code>, nothing of the group is saved:</p>
+<pre><code class="language-python">import duckdb
+
+with duckdb.connect(&quot;tx.duckdb&quot;) as con:
+    con.execute(&quot;create or replace table t (n integer)&quot;)
+
+with duckdb.connect(&quot;tx.duckdb&quot;) as con:
+    con.execute(&quot;begin&quot;)
+    con.execute(&quot;insert into t values (1)&quot;)
+    # the program stops here, before &quot;commit&quot;
+
+with duckdb.connect(&quot;tx.duckdb&quot;) as con:
+    print(con.execute(&quot;select count(*) from t&quot;).fetchone())
+</code></pre>
+<pre><code class="language-text">(0,)
+</code></pre>
+<p>So a day is never half loaded.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><code>do nothing</code>: booking 44 stays pending.</li>
+<li>No <code>where</code> guard: loading an old day again undoes newer data.</li>
+<li>A column left out of <code>do update set</code>: it keeps its old value, with no error.</li>
+<li>No <code>commit</code>: the command prints a count, but nothing is saved.</li>
+<li><code>... homestay.duckdb is open in another program</code>: close the other program that has the warehouse open.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

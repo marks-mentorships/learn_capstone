@@ -1,0 +1,113 @@
+topic: stage2
+questions:
+  - id: stage2_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A request has `updated_from=2020-01-04` and `updated_to=2020-01-06`. Which days' changes does it cover?"
+    options:
+      a: "4 and 5 January"
+      b: "4, 5 and 6 January"
+      c: "5 and 6 January"
+      d: "5 January only"
+    answer: a
+    explanation: |
+      `updated_from` is included and `updated_to` is not. The window covers 4 and 5 January, and the next window can start on 6 January without overlap.
+    related_item: get_page
+
+  - id: stage2_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You are reading a day page by page. When do you stop asking?"
+    options:
+      a: "When an answer holds 10 rows"
+      b: "When `next_page` is `None`"
+      c: "When the API answers 400"
+      d: "When `total` reaches 0"
+    answer: b
+    explanation: |
+      The API says which page comes next, and sends `null` on the last one. A last page can also hold exactly 10 rows, and `total` is the same on every page.
+    related_item: fetch_day
+
+  - id: stage2_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "The API answers 400. What should `with_retry` do?"
+    options:
+      a: "Wait 0.5 seconds, then send it again"
+      b: "Send it again at once, up to 4 times"
+      c: "Raise the error without a retry"
+      d: "Return an empty list and carry on"
+    answer: c
+    explanation: |
+      A 4xx says the request is wrong, so sending it again changes nothing. A 503, a dropped connection and a timeout are worth a retry.
+    related_item: retry_requests
+
+  - id: stage2_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`base_delay` is 0.5 and `attempts` is 4. Every call fails with a 503. What are the waits, in seconds?"
+    options:
+      a: "0.5, 0.5, 0.5"
+      b: "0.5, 1, 2, 4"
+      c: "1, 2, 4"
+      d: "0.5, 1, 2"
+    answer: d
+    explanation: |
+      Four attempts have three gaps between them. The wait doubles each time, and there is no wait after the last attempt: the error is raised.
+    related_item: retry_requests
+
+  - id: stage2_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "In `on conflict (booking_id) do update set status = excluded.status`, what is `excluded`?"
+    options:
+      a: "The new row that hit the conflict"
+      b: "The row that is already in the table"
+      c: "A list of rows that were thrown away"
+      d: "A column you want to skip"
+    answer: a
+    explanation: |
+      `excluded` holds the values of the row you tried to insert. The row already in the table goes by the table name.
+    related_item: upsert_bookings
+
+  - id: stage2_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "4 and 5 January are loaded. The upsert has no `where excluded.updated_at >= bookings.updated_at`. You load 4 January again. What happens to booking 44?"
+    options:
+      a: "It stays paid, as before"
+      b: "It goes back to pending"
+      c: "It appears in the table twice"
+      d: "The load stops with an error"
+    answer: b
+    explanation: |
+      Without the guard, any version of the row overwrites the one in the table. The 4 January version is pending, so the paid status is lost with no error.
+    related_item: upsert_bookings
+
+  - id: stage2_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A load is idempotent. Which result shows it?"
+    options:
+      a: "Every run makes the table bigger than before"
+      b: "A second run of the same day stops with an error"
+      c: "A second run of a day leaves the same bookings"
+      d: "A day can only be loaded one time, never again"
+    answer: c
+    explanation: |
+      Idempotent means running it twice leaves the same data as running it once. You can safely load a day again. `_loaded_at` may move, but no booking is added or changed back.
+    related_item: ingest_bookings
+
+  - id: stage2_08
+    difficulty: hard
+    type: multiple_choice
+    prompt: "Why does `ingest_day` fetch all rows before it opens the warehouse?"
+    options:
+      a: "DuckDB cannot store rows that come from an API"
+      b: "The API refuses requests while the file is open"
+      c: "A transaction cannot hold more than one page"
+      d: "So the file is not held during the download"
+    answer: d
+    explanation: |
+      A DuckDB file lets one program write at a time. If you open it first, other programs cannot use it while you wait for pages and retries.
+    related_item: ingest_bookings

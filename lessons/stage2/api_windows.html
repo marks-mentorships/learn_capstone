@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pages, windows and retries</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Pages, windows and retries</h1>
+<p>The listings, users and city sheet came as files. Bookings come from the app&rsquo;s <strong>API</strong>: a server that answers requests with JSON. On your laptop it is a small stand-in, <code>source_api/server.py</code>.</p>
+<p>Start it in a second terminal tab, from <code>~/learn_capstone/stack</code>, and leave it running:</p>
+<pre><code class="language-bash">uv run python source_api/server.py
+</code></pre>
+<h2>Ask for what changed, not for everything</h2>
+<p>Tuan does not download every booking every day. He asks for the bookings that changed in one <strong>window</strong> of time:</p>
+<pre><code class="language-text">http://127.0.0.1:8765/v1/bookings?updated_from=2020-01-04&amp;updated_to=2020-01-05&amp;page=1
+</code></pre>
+<p><code>updated_from</code> is included. <code>updated_to</code> is not. So this window is 4 January only. The next window starts on 5 January, and two days never overlap.</p>
+<h2>Pages and next_page</h2>
+<p>The API sends at most 10 bookings in one answer. Such a part is a <strong>page</strong>. 17 bookings changed on 4 January, so that day has two pages.</p>
+<p><img alt="The request for 4 January gives two pages. Page 1 holds 10 bookings and next_page 2. Page 2 holds 7 bookings and next_page null. Both say total 17." src="../../images/stage2/api_windows/01_two_pages.png" /></p>
+<p>Each answer has these fields next to the bookings in <code>data</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+<th>Page 1</th>
+<th>Page 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>page</code></td>
+<td>the page you got</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>total_pages</code></td>
+<td>how many pages the window has</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td>how many bookings the window has</td>
+<td>17</td>
+<td>17</td>
+</tr>
+<tr>
+<td><code>next_page</code></td>
+<td>the page to ask for next</td>
+<td>2</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>null</code> in JSON becomes <code>None</code> in Python. It means: stop.</p>
+<p><strong>The trap:</strong> if you read page 1 only, you get 10 bookings of 17. No error appears. Every total built on them is too low.</p>
+<p>A loop that follows <code>next_page</code>, here on a pretend API of three letters:</p>
+<pre><code class="language-python">pages = {1: ([&quot;a&quot;, &quot;b&quot;], 2), 2: ([&quot;c&quot;], None)}
+
+rows = []
+page = 1
+while page is not None:
+    letters, next_page = pages[page]
+    rows.extend(letters)
+    print(&quot;page&quot;, page, &quot;gave&quot;, letters, &quot;next is&quot;, next_page)
+    page = next_page
+print(rows)
+</code></pre>
+<pre><code class="language-text">page 1 gave ['a', 'b'] next is 2
+page 2 gave ['c'] next is None
+['a', 'b', 'c']
+</code></pre>
+<p><code>rows.extend(letters)</code> adds every item of one list to another.</p>
+<h2>Status codes</h2>
+<p>Every answer starts with a <strong>status code</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2xx, such as 200</td>
+<td>it worked</td>
+<td>use the answer</td>
+</tr>
+<tr>
+<td>4xx, such as 400</td>
+<td>your request is wrong</td>
+<td>fix the request. Sending it again changes nothing</td>
+</tr>
+<tr>
+<td>5xx, such as 503</td>
+<td>the server has a problem</td>
+<td>wait, then try again</td>
+</tr>
+</tbody>
+</table>
+<h2>Send a request with requests</h2>
+<pre><code class="language-python">response = requests.get(url, params={&quot;updated_from&quot;: &quot;2020-01-04&quot;}, timeout=10)
+response.raise_for_status()
+body = response.json()
+</code></pre>
+<ul>
+<li><code>params</code> is a dict. <code>requests</code> adds it to the address after the <code>?</code>.</li>
+<li><code>timeout=10</code> gives up when the server is silent for 10 seconds. Without it, your program can wait for ever.</li>
+<li><code>requests</code> does not stop on a 4xx or 5xx by itself. <code>raise_for_status()</code> turns such an answer into a <code>requests.HTTPError</code>.</li>
+<li><code>response.json()</code> turns the body into a Python dict.</li>
+</ul>
+<p>The request above has no <code>updated_to</code>, so it is wrong. <code>raise_for_status()</code> says so:</p>
+<pre><code class="language-text">requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: http://127.0.0.1:8765/v1/bookings?updated_from=2020-01-04
+</code></pre>
+<p>A server that is not running gives no status code at all. You get <code>requests.ConnectionError</code>. A silent one gives <code>requests.Timeout</code>. Both are kinds of <code>requests.RequestException</code>, and so is <code>HTTPError</code>.</p>
+<h2>Retry with a growing wait</h2>
+<p>A 503 or a dropped connection often works a moment later. So try again, but only for errors that can get better. A 400 never will.</p>
+<p>Wait longer after each failure, so a busy server gets room to recover:</p>
+<pre><code class="language-python">base_delay = 0.5
+for attempt in range(1, 4):
+    print(f&quot;after attempt {attempt}, wait {base_delay * 2 ** (attempt - 1)} s&quot;)
+</code></pre>
+<pre><code class="language-text">after attempt 1, wait 0.5 s
+after attempt 2, wait 1.0 s
+after attempt 3, wait 2.0 s
+</code></pre>
+<p>After the last attempt there is no wait. Give up and raise the error.</p>
+<h2>Passing a function to a function</h2>
+<p>A retry helper must call your request again and again. So you give it the function itself, not its result. A <strong>lambda</strong> is a small function without a name:</p>
+<pre><code class="language-python">def twice(task):
+    print(&quot;first go:&quot;, task())
+    print(&quot;second go:&quot;, task())
+
+
+def greet(name):
+    return f&quot;hello {name}&quot;
+
+
+twice(lambda: greet(&quot;An&quot;))
+</code></pre>
+<pre><code class="language-text">first go: hello An
+second go: hello An
+</code></pre>
+<p><code>lambda: greet("An")</code> does not run <code>greet</code> yet. <code>twice</code> runs it each time it writes <code>task()</code>. Your <code>with_retry(call)</code> works the same way.</p>
+<h2>Check the count against total</h2>
+<p>After the last page, count your rows. If the number is not <code>total</code>, something is missing. Stop with an error. A loud failure is better than a quiet wrong number.</p>
+<h2>Worked example: an API that fails twice</h2>
+<p>Stop your API with <code>Ctrl + C</code>. Start it again so it answers 503 to the first two requests for each address:</p>
+<pre><code class="language-bash">uv run python source_api/server.py --fail-first 2
+</code></pre>
+<p>In your other tab, send the same request three times. Keep the quotes: the shell reads <code>?</code> and <code>&amp;</code> in its own way without them.</p>
+<pre><code class="language-bash">curl -i &quot;http://127.0.0.1:8765/v1/bookings?updated_from=2020-01-04&amp;updated_to=2020-01-05&amp;page=1&quot;
+</code></pre>
+<p><code>-i</code> shows the status line and headers too. The first and the second answer:</p>
+<pre><code class="language-text">HTTP/1.0 503 Service Unavailable
+Server: BaseHTTP/0.6 Python/3.12.14
+Date: Tue, 22 Dec 2026 13:12:37 GMT
+Content-Type: application/json
+Content-Length: 27
+
+{
+  &quot;error&quot;: &quot;try again&quot;
+}
+</code></pre>
+<p>The third answer, cut after the first booking. Your dates will differ.</p>
+<pre><code class="language-text">HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.12.14
+Date: Tue, 22 Dec 2026 13:12:37 GMT
+Content-Type: application/json
+Content-Length: 3145
+
+{
+  &quot;page&quot;: 1,
+  &quot;total_pages&quot;: 2,
+  &quot;total&quot;: 17,
+  &quot;next_page&quot;: 2,
+  &quot;data&quot;: [
+    {
+      &quot;booking_id&quot;: 17,
+      &quot;user_id&quot;: 1007,
+      &quot;listing_id&quot;: 72,
+      &quot;check_in&quot;: &quot;2020-02-08&quot;,
+      &quot;nights&quot;: 3,
+      &quot;amount&quot;: &quot;284.26&quot;,
+      &quot;status&quot;: &quot;paid&quot;,
+      &quot;created_at&quot;: &quot;2020-01-02T08:00:17Z&quot;,
+      &quot;paid_at&quot;: &quot;2020-01-04T21:00:17Z&quot;,
+      &quot;updated_at&quot;: &quot;2020-01-04T21:00:17Z&quot;
+    },
+</code></pre>
+<p>Stop this API with <code>Ctrl + C</code> and start it again without <code>--fail-first</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>No <code>raise_for_status()</code>: an error body looks like a good answer.</li>
+<li>Reading page 1 only: 10 bookings instead of 17.</li>
+<li>Asking for page numbers until something breaks. Page 3 of 4 January answers 400, <code>"page must be 1 to 2"</code>. Stop when <code>next_page</code> is <code>None</code>.</li>
+<li>Retrying a 400. It fails the same way each time.</li>
+<li>Writing <code>with_retry(get_page(...))</code>. That runs the request first. Write <code>with_retry(lambda: get_page(...))</code>.</li>
+<li><code>Connection refused</code>: the API is not running in the other tab.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
