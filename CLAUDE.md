@@ -66,7 +66,7 @@ Build the pages and pictures as described in [Building lessons and drawings](#bu
 ## Tests
 
 ```bash
-uv run pytest                       # walks all 40 exercises and tries known wrong answers, about 12 minutes
+uv run pytest                       # walks all 40 exercises and tries known wrong answers, about 10 minutes
 uv run capstone-learn lint          # files, ids and quizzes
 uv run python -m learn_engine lint .   # the same without checking the verifier's name
 uv run python tools/generate_source.py && git diff --stat stack/source    # must show no change

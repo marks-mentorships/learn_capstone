@@ -112,7 +112,7 @@ Checkpoints use the learner's own files and warehouse (the `mine` fixture), open
 
 Four checks test the learner's tests: `star_tests` and `revenue_matches_raw` break the data, `dag_test` and `pipeline_tests` break the code, and the learner's test has to notice.
 
-`tests/test_course_walk.py` proves for all 40 exercises, in order, that the untouched scaffold fails and the solution passes, and that the commands in the checkpoint instructions work while later exercises are still unfinished. `tests/test_wrong_answers.py` keeps the wrong answers that once passed a check. Together they take about 12 minutes. Run them after every change to `originals/`, `solutions/`, `checks/` or `stack/`.
+`tests/test_course_walk.py` proves for all 40 exercises, in order, that the untouched scaffold fails and the solution passes, and that the commands in the checkpoint instructions work while later exercises are still unfinished. `tests/test_wrong_answers.py` keeps the wrong answers that once passed a check. Together they take about 10 minutes. Run them after every change to `originals/`, `solutions/`, `checks/` or `stack/`.
 
 ## Engine
 
