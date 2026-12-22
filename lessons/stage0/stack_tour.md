@@ -16,13 +16,13 @@ Do not commit your work in the course folder. In Stage 9 the project gets a repo
 
 ## The folders of stack/
 
-![The folders of stack/ with the stages that use them. All of them lead to one file, warehouse/homestay.duckdb, which the project reads and writes.](../../images/stage0/stack_tour/01_stack_folders.png)
+![A tree of the folders in stack/, each with the stages that use it. An arrow goes from warehouse/ to the database file warehouse/homestay.duckdb, which the project reads and writes.](../../images/stage0/stack_tour/01_stack_folders.png)
 
 | Folder | What is in it | Stage |
 |---|---|---|
 | `pipeline/` | Python that loads data and runs a day | 0 to 2, 6 |
-| `source/` | The CSV files (given) | 1, 2 |
-| `source_api/` | The booking API, a small program (given) | 0, 2 |
+| `source/` | The CSV files (given) | From 1 |
+| `source_api/` | The booking API, a small program (given) | From 0 |
 | `transform/` | The dbt project: SQL and YAML files | 3 to 5 |
 | `dags/` | The Airflow schedule | 7 |
 | `dashboard/` | The Streamlit page | 8 |

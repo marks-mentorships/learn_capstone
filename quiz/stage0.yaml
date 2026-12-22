@@ -89,7 +89,7 @@ questions:
     type: multiple_choice
     prompt: "An answer has `\"total\": 26`, `\"total_pages\": 3` and `\"page\": 1`. How many bookings are in `data`?"
     options:
-      a: "26"
+      a: "26, all of them"
       b: "3"
       c: "10"
       d: "1"

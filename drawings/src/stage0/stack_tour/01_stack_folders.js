@@ -5,7 +5,7 @@ highlight(1330,500,600,140);                      // the file everything reads a
 text('stack/',90,100,52,'start');
 text('stage',920,100,44,'start',GREY);
 line(120,130,120,1090);
-[['pipeline/','0-2, 6'],['source/','1, 2'],['source_api/','0, 2'],['transform/','3-5'],['dags/','7'],
+[['pipeline/','0-2, 6'],['source/','from 1'],['source_api/','from 0'],['transform/','3-5'],['dags/','7'],
  ['dashboard/','8'],['tests/','7, 9'],['checkpoints/','0-9'],['tools/','1-6'],['.github/','9'],['warehouse/','from 1']]
 .forEach(([f,s],i)=>{const y=180+i*91; line(120,y,180,y); text(f,200,y+14,44,'start'); text(s,920,y+14,40,'start',GREY);});
 // warehouse/ holds the file
