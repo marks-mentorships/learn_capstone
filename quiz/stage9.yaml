@@ -1,0 +1,113 @@
+topic: stage9
+questions:
+  - id: stage9_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Tuan's pipeline works on his laptop. Which problem would CI find that his own run can miss?"
+    options:
+      a: "A file he never added to git"
+      b: "A wrong number that no test checks"
+      c: "A slow query in the dashboard code"
+      d: "A booking the API never sent him"
+    answer: a
+    explanation: |
+      CI starts from what is committed, on an empty machine. A file that exists only on the laptop is missing there. CI cannot find a mistake that no test looks for.
+    related_item: ci_minimum
+
+  - id: stage9_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You put `ci.yml` in `stack/.github/workflows/` inside the course repo and push. What happens?"
+    options:
+      a: "GitHub runs it from inside stack"
+      b: "GitHub does not run it"
+      c: "GitHub moves it to the top folder"
+      d: "The push is refused with an error"
+    answer: b
+    explanation: |
+      GitHub reads workflows only from `.github/workflows` at the top of a repo. Anywhere else the file is ordinary text.
+    related_item: ship_it
+
+  - id: stage9_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Why is `actions/checkout` the first step of the job?"
+    options:
+      a: "It installs Python for the later steps"
+      b: "It starts the booking API for the tests"
+      c: "Your code is not on the machine yet"
+      d: "It checks the code for any unused imports"
+    answer: c
+    explanation: |
+      The machine starts empty. Until the code is there, there is no `requirements.txt` to install and nothing to lint or test.
+    related_item: ci_workflow
+
+  - id: stage9_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`requirements.txt` says `duckdb` with no version. What can happen?"
+    options:
+      a: "The install step stops and asks for one"
+      b: "CI always installs the version on your laptop"
+      c: "The oldest release is installed every time"
+      d: "A run fails one day with no change from you"
+    answer: d
+    explanation: |
+      Without `==`, the newest version of that day is installed. A new release can behave differently. A pinned version gives the same install each time.
+    related_item: ci_workflow
+
+  - id: stage9_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Which of these is a data test, and not a test of the code on a temporary warehouse?"
+    options:
+      a: "`booking_id` is unique in `fct_bookings`"
+      b: "A second run of a day changes nothing"
+      c: "The DAG runs `ingest` before `load`"
+      d: "A new, empty warehouse gets through one run"
+    answer: a
+    explanation: |
+      A data test is a query on the rows that are there, run by `dbt build`. The other three run or load the code to see how it behaves.
+    related_item: pipeline_tests
+
+  - id: stage9_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Your new test passed the first time. How do you find out whether it can fail?"
+    options:
+      a: "Run it ten times and see that it passes"
+      b: "Break what it checks and run it again"
+      c: "Add more prints and read them closely"
+      d: "Ask a colleague to run it on a laptop"
+    answer: b
+    explanation: |
+      Only a broken input or broken code shows that the test notices. Undo the break afterwards.
+    related_item: pipeline_tests
+
+  - id: stage9_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which of these must stay out of the new repo?"
+    options:
+      a: "`requirements.txt`"
+      b: "`.github/workflows/ci.yml`"
+      c: "`warehouse/`"
+      d: "`source/listings.csv`"
+    answer: c
+    explanation: |
+      The warehouse is data that the pipeline builds again from the sources. The other files are needed to run the project.
+    related_item: ship_repo
+
+  - id: stage9_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A fresh clone of your repo passes `pytest`. What does this show?"
+    options:
+      a: "The dashboard is now published online for your team"
+      b: "No bug of any kind is left in the pipeline code"
+      c: "Your own warehouse file holds the right totals"
+      d: "The committed files are enough to pass"
+    answer: d
+    explanation: |
+      A clone holds only what is committed. The tests build their own warehouse, so they say nothing about yours, and they find only what they check.
+    related_item: ship_repo

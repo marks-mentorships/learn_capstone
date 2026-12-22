@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Make it your own repo</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Make it your own repo</h1>
+<h2>Why a repo of its own</h2>
+<p>Your project is in <code>~/learn_capstone/stack</code>, inside the course repo. GitHub reads workflows only from <code>.github/workflows</code> at the <strong>top</strong> of a repo, so your <code>ci.yml</code> does nothing there. The course repo also is not yours to show. You copy <code>stack/</code> out and make it a new repo. <code>stack/</code> never points outside itself, so the copy works.</p>
+<p><img alt="The course clone with stack inside it. An arrow copies stack to a new folder, homestay-stack. A highlighted fresh clone of it passes the checks, and an optional arrow goes to GitHub." src="../../images/stage9/ship_it/01_own_repo.png" /></p>
+<h2>What goes in, and what stays out</h2>
+<p><strong>In:</strong> code, SQL, the DAG, the tests, the workflow, <code>requirements.txt</code>, the files in <code>source/</code> and the README.</p>
+<p><strong>Out:</strong> <code>warehouse/</code> (your data, rebuilt by the pipeline), <code>.venv/</code> (installed packages), logs and caches.</p>
+<p>The file <code>.gitignore</code> lists what git must skip. It is given.</p>
+<h2>A README somebody can follow</h2>
+<p>A stranger reads <code>README.md</code> first. It answers four questions:</p>
+<ul>
+<li>What is this, and for whom?</li>
+<li>How does the data flow?</li>
+<li>How do I run it? Give the commands, in order.</li>
+<li>What does revenue mean?</li>
+</ul>
+<p><code>stack/README.md</code> has one <code>TODO</code> for each.</p>
+<p>The new repo has no <code>pyproject.toml</code>, so <code>uv sync</code> does not work in it. A reader first makes a virtual environment and installs the requirements, with the same commands as your workflow. After that, <code>uv run</code> uses that <code>.venv</code>.</p>
+<h2>Test it like a stranger</h2>
+<p>A <strong>clone</strong> is a new copy made from what is committed. Files you never added are not in it. So clone your repo into another folder, install, and run the checks there:</p>
+<pre><code class="language-bash">git clone ~/homestay-stack /tmp/stranger
+cd /tmp/stranger
+uv venv --python 3.12
+uv pip install -r requirements.txt
+uv run ruff check .
+uv run pytest
+</code></pre>
+<p>The last two commands print, among other lines:</p>
+<pre><code class="language-text">All checks passed!
+======================== 3 passed, 1 warning in 44.55s =========================
+</code></pre>
+<p>The warning is about the system locale and is harmless. You may not see it on your computer.</p>
+<h2>Worked example</h2>
+<p>This is the new repo, after the copy and <code>git add .</code>:</p>
+<pre><code class="language-bash">cd ~/homestay-stack
+git init -b main
+git add .
+git status
+</code></pre>
+<pre><code class="language-text">On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use &quot;git rm --cached &lt;file&gt;...&quot; to unstage)
+    new file:   .github/workflows/ci.yml
+    new file:   .gitignore
+    new file:   .streamlit/config.toml
+    new file:   README.md
+    new file:   checkpoints/stage0_api.yml
+    new file:   checkpoints/stage1_files.sql
+</code></pre>
+<p>The list goes on. <code>warehouse/</code> is not in it. <code>git check-ignore</code> prints a path when git skips it:</p>
+<pre><code class="language-bash">git check-ignore warehouse
+</code></pre>
+<pre><code class="language-text">warehouse
+</code></pre>
+<h2>Put it on GitHub (optional, not checked)</h2>
+<p>This needs a GitHub account and the <code>gh</code> tool, signed in. <code>--public</code> lets anyone see the code. <code>--source .</code> takes this folder, and <code>--push</code> uploads your commits:</p>
+<pre><code class="language-bash">gh repo create homestay-stack --public --source . --push
+</code></pre>
+<p>Then open the repo on GitHub and watch the <strong>Actions</strong> tab. The <a href="https://github.com/marks-mentorships/learn_git_github">Git and GitHub course</a> explains pushes and pull requests.</p>
+<h2>Say it in an interview</h2>
+<p>Keep it short, in this order:</p>
+<ol>
+<li><strong>The question:</strong> marketing said revenue was 1.20M, sales said 1.35M.</li>
+<li><strong>The traps you handled:</strong> loading a day twice, an old version undoing a new one, pending bookings counted as revenue, a join that changes the total.</li>
+<li><strong>The one number:</strong> 1.20M, the paid bookings, counted on the day they were paid. It is tested on every push.</li>
+</ol>
+<h2>Where to go next</h2>
+<ul>
+<li><a href="https://github.com/marks-mentorships/learn_terminal">Terminal</a> and <a href="https://github.com/marks-mentorships/learn_git_github">Git and GitHub</a>, for the daily tools.</li>
+<li><a href="https://github.com/marks-mentorships/learn_data_modeling">Data modeling</a>, for the star schema in depth.</li>
+<li><a href="https://github.com/marks-mentorships/learn_ingestion">Ingestion</a>, <a href="https://github.com/marks-mentorships/learn_docker">Docker</a> and <a href="https://github.com/marks-mentorships/learn_dashboards">Dashboards</a>.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li>Running <code>cp -R</code> when <code>~/homestay-stack</code> already exists. The copy lands in <code>~/homestay-stack/stack</code>, and the workflow is not at the top. Delete the old folder only if it holds nothing you want, then copy again.</li>
+<li>Editing a file after the commit and not committing again.</li>
+<li>Editing <code>stack/</code> in the course after the copy. The new repo does not change by itself.</li>
+<li>A README that says <code>uv sync</code>. This repo has no <code>pyproject.toml</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

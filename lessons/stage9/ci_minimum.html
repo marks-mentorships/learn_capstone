@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tests on every push</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Tests on every push</h1>
+<h2>&ldquo;It works on my laptop&rdquo;</h2>
+<p>Tuan changes one line and runs the pipeline. It works for him. His laptop has a full warehouse, packages he installed months ago, and a file he never added to git. An has none of these.</p>
+<p><strong>CI</strong> (continuous integration) runs your checks on a new, empty machine each time the code changes. It catches:</p>
+<ul>
+<li>a change that breaks a test you forgot to run,</li>
+<li>a file that is on your laptop but not in git,</li>
+<li>a package that is missing from <code>requirements.txt</code>.</li>
+</ul>
+<p>It does not catch a mistake that no test looks for.</p>
+<h2>Three kinds of tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What it checks</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data test</td>
+<td>The rows: no duplicate keys, revenue matches raw</td>
+<td><code>transform/</code>, run by <code>dbt build</code></td>
+</tr>
+<tr>
+<td>DAG test</td>
+<td>The DAG file: its tasks and their order</td>
+<td><code>tests/test_dag.py</code></td>
+</tr>
+<tr>
+<td>Pipeline test</td>
+<td>The whole daily run, from API to mart</td>
+<td><code>tests/test_pipeline.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>A data test looks at today&rsquo;s data. A pipeline test looks at the code: run it, and see what it does.</p>
+<h2>A temporary warehouse</h2>
+<p><code>tests/conftest.py</code> is given. It defines a <strong>fixture</strong> named <code>stack</code>. A fixture is something pytest builds for a test that asks for it by name. Each test gets:</p>
+<ul>
+<li>a new, empty warehouse in a temporary folder,</li>
+<li>its own booking API on a free port,</li>
+<li><code>stack.run_day(day)</code>, which runs your whole daily pipeline for that day and fails the test if the run fails,</li>
+<li><code>stack.query(sql)</code>, which returns the rows as a list of tuples.</li>
+</ul>
+<p>So a test never touches <code>warehouse/homestay.duckdb</code>, and you do not start the API first. Here is a test of something simple, the number of listings:</p>
+<pre><code class="language-python">def test_listings_are_loaded(stack):
+    stack.run_day(&quot;2020-01-04&quot;)
+    assert stack.query(&quot;select count(*) from raw.listings&quot;) == [(120,)]
+</code></pre>
+<pre><code class="language-text">1 passed in 8.02s
+</code></pre>
+<h2>A test must be able to fail</h2>
+<p>A test that always passes tells you nothing. To find out whether yours can fail, break what it checks and run it again. Change <code>120</code> to <code>121</code>, and pytest says:</p>
+<pre><code class="language-text">E   assert [(120,)] == [(121,)]
+FAILED tests/test_example.py::test_listings_are_loaded - assert [(120,)] == [...
+1 failed in 7.33s
+</code></pre>
+<p>The test is useful: it noticed. Then put <code>120</code> back. The check of the next exercise does the same to your tests: it breaks the pipeline and expects them to turn red.</p>
+<h2>GitHub Actions</h2>
+<p><strong>GitHub Actions</strong> is GitHub&rsquo;s CI. You describe it in a YAML file under <code>.github/workflows/</code>.</p>
+<ul>
+<li>A <strong>workflow</strong> is one such file.</li>
+<li>A <strong>trigger</strong> (<code>on:</code>) says when it starts.</li>
+<li>A <strong>job</strong> is a list of steps on one machine (<code>runs-on:</code>).</li>
+<li>A <strong>step</strong> either uses a ready-made action (<code>uses:</code>) or runs a command (<code>run:</code>).</li>
+</ul>
+<p>A small example, not the one you will write:</p>
+<pre><code class="language-yaml">name: Hello
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo &quot;hello&quot;
+</code></pre>
+<p><code>push</code> with <code>branches: [dev]</code> starts it on a push to <code>dev</code>. <code>workflow_dispatch</code> adds a button to start it by hand. <code>pull_request:</code>, with nothing after the colon, would start it for every pull request.</p>
+<h2>The machine starts empty</h2>
+<p>The machine has none of your files or packages. So the job does, in this order:</p>
+<ol>
+<li>get the code,</li>
+<li>get uv,</li>
+<li>make a virtual environment with Python 3.12,</li>
+<li>install <code>requirements.txt</code>,</li>
+<li>lint,</li>
+<li>test.</li>
+</ol>
+<p>Each step needs the ones before it. If a step fails, the steps after it do not run.</p>
+<p><img alt="A pull request starts a clean machine that runs six steps. Step 6, the tests, has a highlighted cross, so the pull request shows a red cross." src="../../images/stage9/ci_minimum/01_clean_machine.png" /></p>
+<p>A failed job puts a red cross on the pull request. A cross alone does not block the merge. To block it, the repo needs a rule on <code>main</code> that requires this check.</p>
+<h2>Why versions are pinned</h2>
+<p><code>requirements.txt</code> says <code>duckdb==2.0.1</code>, not <code>duckdb</code>. The <code>==</code> <strong>pins</strong> the version. Without it, the machine installs whatever is newest that day, and a run can fail although you changed nothing. The actions are pinned too: <code>actions/checkout@v7</code>.</p>
+<h2>ruff check</h2>
+<p><code>ruff check .</code> is a <strong>linter</strong>: it reads the Python files without running them and reports mistakes such as an unused import or an unknown name.</p>
+<pre><code class="language-text">F401 [*] `os` imported but unused
+ --&gt; lint_demo.py:1:8
+</code></pre>
+<h2>Worked example: the path of a bug</h2>
+<p>Somebody edits <code>mart_daily_revenue.sql</code> and shortens the last line:</p>
+<pre><code class="language-sql">left join paid as p on p.paid_date = d.date_day and p.city = c.city   -- before
+left join paid as p on p.paid_date = d.date_day                       -- after
+</code></pre>
+<p>The query still runs. But now every city gets the revenue of every city, so the total is too big. With the two tests of the next exercise written, <code>uv run pytest</code> says:</p>
+<pre><code class="language-text">.FF                                                                      [100%]
+FAILED tests/test_pipeline.py::test_rerun_changes_nothing - AssertionError: ....
+FAILED tests/test_pipeline.py::test_only_paid_bookings_count - AssertionError...
+2 failed, 1 passed in 30.94s
+</code></pre>
+<p>Why both? <code>dbt build</code> runs inside the daily run. Its data test <code>assert_revenue_matches_raw</code> fails, so the run fails, and <code>stack.run_day</code> fails every test that calls it. The log above those two lines names it:</p>
+<pre><code class="language-text">[ERROR]: in test assert_revenue_matches_raw (tests/assert_revenue_matches_raw.sql)
+</code></pre>
+<h3>A bug that nothing catches</h3>
+<p>Now remove the line <code>where f.status = 'paid'</code> from the same file. All the tests stay green. Revenue is still right, because <code>fct_bookings</code> already counts 0 for bookings that are not paid. But on the full quarter, <code>sum(paid_bookings)</code> goes from 4779 to 5056: it now counts 277 refunded bookings. No error appears, and no test looks at that column. A test only protects what it checks.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Running a new test only once and seeing it pass. Break something and see it fail.</li>
+<li>Testing against your own warehouse. CI has none.</li>
+<li>Adding <code>|| true</code> or <code>continue-on-error</code> to get a green tick. The failure is hidden, not fixed.</li>
+<li>Writing a workflow inside the course folder and waiting for it to run. GitHub reads <code>.github/workflows</code> only at the top of a repo.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
