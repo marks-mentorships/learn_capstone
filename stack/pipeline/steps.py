@@ -3,15 +3,21 @@
 run_daily.py runs all three in order. The Airflow DAG runs one per task:
 
     uv run python -m pipeline.steps ingest --day 2020-01-08
+
+Run this way, the last step writes the day to ops.pipeline_runs, so the dashboard also knows about the
+days Airflow loaded. run_daily.py and backfill.py write their own row.
 """
 
 import argparse
 import os
 import subprocess
 import sys
+from contextlib import nullcontext
+from datetime import date
 from pathlib import Path
 
 from pipeline.config import DB_PATH, STACK_DIR
+from pipeline.run_log import record_run
 
 STEPS = ["ingest", "load", "transform"]
 
@@ -31,9 +37,10 @@ def run_step(step: str, day: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("step", choices=STEPS)
-    parser.add_argument("--day", required=True)
+    parser.add_argument("--day", type=date.fromisoformat, required=True, help="YYYY-MM-DD")
     args = parser.parse_args()
     try:
-        run_step(args.step, args.day)
+        with record_run(args.day) if args.step == STEPS[-1] else nullcontext():
+            run_step(args.step, args.day.isoformat())
     except subprocess.CalledProcessError as e:
         sys.exit(e.returncode)

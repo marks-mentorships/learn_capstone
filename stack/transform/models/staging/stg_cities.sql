@@ -1,7 +1,7 @@
 -- Exercise: stg_cities
 --
 -- The sales team keeps this sheet by hand. Look at source/city_sheet.csv: a typo (Hanio), a space
--- before Saigon, decimal commas (12,5), and Hanoi three times.
+-- before Saigon, decimal commas (12,5), and three rows for Hanoi once the typo is fixed.
 --
 -- Your task: return one clean row per city, four rows in total:
 --   city             no spaces around it, and Hanio fixed to Hanoi

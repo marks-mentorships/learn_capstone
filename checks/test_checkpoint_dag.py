@@ -20,6 +20,7 @@ def test_your_dag_runs_your_pipeline():
         done = subprocess.run(["bash", "-c", command], cwd=cwd, env=env, capture_output=True, text=True, check=False)
         need(done.returncode == 0, f"The task {task} failed: " + " ".join((done.stderr.strip() or done.stdout.strip()).split())[-250:])
     need(query("select count(*) from raw.bookings") == query("select count(*) from analytics.fct_bookings") == [(26,)], "After the three tasks for 2020-01-09, raw.bookings and fct_bookings must both have 26 bookings")
+    need(query("select status from ops.pipeline_runs where run_day = '2020-01-09'") == [("success",)], "The run is not in ops.pipeline_runs as success. Look at your run_log.py")
 
 
 def test_which_day_a_run_loads(answers):

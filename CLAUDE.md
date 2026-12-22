@@ -81,7 +81,7 @@ Change it in `pyproject.toml` and `stack/requirements.txt`, run `uv lock`, run t
 
 ## Quizzes
 
-One file per stage, on the SPEC's topics for that stage: `multiple_choice` with options `a` to `d` or True/False, an `explanation`, and a `related_item` that names an item id.
+One file per stage, 8 to 12 questions, on the SPEC's topics for that stage: `multiple_choice` with options `a` to `d` or True/False, an `explanation`, and a `related_item` that names an item id.
 
 - The correct option must not be the longest one.
 - Spread the correct answers across a, b, c and d.

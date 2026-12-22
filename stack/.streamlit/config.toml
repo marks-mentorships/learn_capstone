@@ -1,0 +1,6 @@
+# Given. No question about your email address on the first start, and no usage statistics.
+[server]
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false

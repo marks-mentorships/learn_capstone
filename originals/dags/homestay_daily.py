@@ -13,7 +13,7 @@ Your task: finish the DAG homestay_daily.
    the command   python -m pipeline.steps <task name> --day {{ ds }}
 
 Try it, from the stack folder:   uv run python dags/homestay_daily.py
-No output means the file has no syntax or import error.
+A traceback means the file has a mistake. A warning about the locale does no harm.
 """
 
 from datetime import timedelta
@@ -30,6 +30,7 @@ with DAG(
     dag_id="homestay_daily",
     schedule="@daily",  # TODO
     start_date=pendulum.datetime(2020, 1, 1, tz="UTC"),
+    end_date=pendulum.datetime(2020, 4, 1, tz="UTC"),  # given: the data ends on 2020-03-31
     # TODO: catchup, max_active_runs, default_args
 ) as dag:
     ingest = BashOperator(

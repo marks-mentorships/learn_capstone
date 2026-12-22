@@ -26,7 +26,8 @@ In the item sections, **Task in short** is a summary for builders. The learner's
 - **Plain Python for ingestion, not dlt.** The learner sees pages, retries and the upsert, which dlt hides. The ingestion course teaches dlt; the lesson `upserts` links to it.
 - **Natural keys, no surrogate keys, no snapshots.** The app's ids never change. The modeling course covers the rest.
 - **No clock.** All dates are in the first quarter of 2020, and the DAG gets its day from `{{ ds }}`. Nothing calls `today()`. `_loaded_at` and the run log use the real time, and no check compares their values.
-- **The DAG calls the same commands as `run_daily.py`.** The only orchestration logic in Airflow is schedule, order and retries.
+- **The DAG runs the same three steps as `run_daily.py`,** through `python -m pipeline.steps`. The only orchestration logic in Airflow is schedule, order and retries. Run from the command line, the `transform` step writes the row in `ops.pipeline_runs`, so the dashboard also counts days loaded by Airflow. A day whose `ingest` or `load` failed has no row there; Airflow shows that failure.
+- **The DAG has an `end_date`** (given). The API has no data after 2020-03-31, and without it a real scheduler would load empty days.
 - **`indirect_selection: cautious`** in `dbt_project.yml`. Without it, `dbt build --select +fct_bookings` in Stage 4 also runs the Stage 5 test, which reads a table that does not exist yet, and fails.
 - **Revenue** is `amount` of bookings with status `paid`, counted on the day of `paid_at`. A refund removes the booking from the total, so an old day can go down.
 
@@ -89,6 +90,8 @@ Facts that differ from older versions, all seen in a run:
 - `schedule="@daily"` becomes a `CronTriggerTimetable` with a zero-length interval, so `ds` is the day the run starts. `CronDataIntervalTimetable` gives the 24 hours before the run.
 - `cast('...Z' as timestamp)` keeps the UTC time. `timestamptz` shows it in the session's zone, which moves late bookings to the next day in Hanoi.
 - A DuckDB file has one writer or many readers, never both, across processes. An open `connect(read_only=True)` blocks the pipeline. The dashboard opens and closes the file for every query for this reason.
+- `uv run python dags/homestay_daily.py` prints a locale warning on a computer without `LANG`, and that is harmless. Importing Airflow creates an empty folder `~/airflow/logs`; say so in `airflow_minimum`.
+- On its first start, Streamlit asks for an email address in the terminal and waits. `stack/.streamlit/config.toml` (given) turns that off, together with usage statistics.
 - `airflow dags test homestay_daily 2020-01-08` ran all three tasks with success, after `airflow db migrate` and with `AIRFLOW__CORE__DAGS_FOLDER` set to `stack/dags`. It logs a `MissingGreenlet` traceback when it closes its SQLite connection, after the run has succeeded. Mention it in the optional part of `airflow_minimum`.
 
 ## Prerequisites
@@ -107,7 +110,7 @@ One class, `StackVerifier` (`verifier/stack.py`), registered as `stack`. All 40 
 
 Checkpoints use the learner's own files and warehouse (the `mine` fixture), opened read-only. A missing or locked file gives a message that says what to do. The expected answers are worked out from the learner's own raw tables, so loading more days later never breaks an earlier checkpoint. Only Checkpoints 6 and 8 need exact totals, and they need the whole quarter.
 
-Three checks test the learner's tests: `star_tests` and `revenue_matches_raw` break the data, `dag_test` and `pipeline_tests` break the code, and the learner's test has to notice.
+Four checks test the learner's tests: `star_tests` and `revenue_matches_raw` break the data, `dag_test` and `pipeline_tests` break the code, and the learner's test has to notice.
 
 `tests/test_course_walk.py` proves for all 40 exercises, in order, that the untouched scaffold fails and the solution passes, and that the commands in the checkpoint instructions work while later exercises are still unfinished. It takes 5 to 10 minutes. Run it after every change to `originals/`, `solutions/`, `checks/` or `stack/`.
 
@@ -115,6 +118,7 @@ Three checks test the learner's tests: `star_tests` and `revenue_matches_raw` br
 
 The course runs on `learn_engine`. `cli/main.py` is ready, and was tested against the engine's source at commit f2a2824 with `PYTHONPATH=../learn_engine/src`. When the engine's tag is on GitHub, add `"learn-engine @ git+https://github.com/marks-mentorships/learn_engine@v0.1.0"` to `dependencies` and run `uv lock`. Add `certificate.html` to `.gitignore`.
 
+- Do not copy the engine template's `tests/test_engine_smoke.py`: it expects exercises under `exercises/`. `tests/test_course_walk.py` replaces it.
 - `reset` and `x` copy `originals/` back. They do not delete `stack/warehouse/`. The learner can delete that folder by hand; every command creates it again.
 - The engine's `skip_note` tells the learner to copy a skipped file from `solutions/`. Without it, the next checkpoint cannot pass.
 - `stack/` is tracked by the course repo, so learners see their work in `git status` there. Lesson `stack_tour` says not to commit in the course folder; the project gets its own repo in Stage 9.
@@ -1039,7 +1043,7 @@ Task and scaffold: [`originals/checkpoints/stage7_dag.yml`](originals/checkpoint
 
 **Solution outline:** `2020-01-10T01:00`, `2020-01-10`, `[ingest, load]`, 3.
 
-**Check:** Copies the learner's own stack to a temporary folder, fills `ds` with 2020-01-09 in the commands of their DAG and runs them in order against a temporary warehouse and API: 26 bookings must arrive in `raw.bookings` and `fct_bookings`. Then it compares the answers.
+**Check:** Copies the learner's own stack to a temporary folder, fills `ds` with 2020-01-09 in the commands of their DAG and runs them in order against a temporary warehouse and API: 26 bookings must arrive in `raw.bookings` and `fct_bookings`, with a `success` row in `ops.pipeline_runs`. Then it compares the answers.
 
 **Why the scaffold fails:** The answers are `null`.
 

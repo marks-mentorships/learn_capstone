@@ -13,7 +13,7 @@ def connect(read_only: bool = False) -> duckdb.DuckDBPyConnection:
         con = duckdb.connect(str(DB_PATH), read_only=read_only)
     except duckdb.IOException as e:
         if "lock" in str(e).lower():
-            raise SystemExit(f"{DB_PATH} is open in another program. Close it and try again.") from e
+            raise RuntimeError(f"{DB_PATH} is open in another program. Close it and try again.") from e
         raise
     if not read_only:
         con.execute("create schema if not exists raw")
