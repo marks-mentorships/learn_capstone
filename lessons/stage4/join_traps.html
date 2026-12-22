@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Joins that change the total</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Joins that change the total</h1>
+<p>A join can change a total without any error. The query runs, the number looks normal, and it is wrong.</p>
+<h2>Fan-out: one row matches two</h2>
+<p>A <strong>fan-out</strong> happens when one row on the left matches two or more rows on the right. The left row is repeated, once for each match. Every number on it is added again.</p>
+<p>The city sheet has Hanoi three times: <code>Hanoi</code>, <code>Hanio</code> and <code>Hanoi</code>. Clean the spelling but keep all three rows, and each Hanoi listing matches three times:</p>
+<p><img alt="Listing 2 in Hanoi matches three sheet rows and becomes three result rows. Booking 44, revenue 244.26, now adds up to 732.78." src="../../images/stage4/join_traps/01_fan_out.png" /></p>
+<h2>The fan-out, measured</h2>
+<p>These queries only read. They rebuild the mistake inside the query, so your models stay as they are. Save the first one as <code>try.sql</code> in the <code>stack</code> folder and run <code>uv run python tools/query.py try.sql</code> there. <code>sheet</code> is the city sheet with names cleaned and duplicates kept:</p>
+<pre><code class="language-sql">with sheet as (
+    select case trim(city) when 'Hanio' then 'Hanoi' else trim(city) end as city, region
+    from raw.city_sheet
+)
+select count(*) as listings_after_join, count(distinct l.listing_id) as real_listings
+from analytics.stg_listings as l
+left join sheet as s on s.city = l.city
+</code></pre>
+<pre><code class="language-text">┌─────────────────────┬───────────────┐
+│ listings_after_join │ real_listings │
+│        int64        │     int64     │
+├─────────────────────┼───────────────┤
+│                 212 │           120 │
+└─────────────────────┴───────────────┘
+</code></pre>
+<p>212 rows for 120 listings: Hanoi&rsquo;s 46 listings appear three times. Now join the bookings to those 212 rows:</p>
+<pre><code class="language-sql">with sheet as (
+    select case trim(city) when 'Hanio' then 'Hanoi' else trim(city) end as city, region
+    from raw.city_sheet
+),
+wide_listings as (
+    select l.listing_id, l.city
+    from analytics.stg_listings as l
+    left join sheet as s on s.city = l.city
+)
+select count(*) as rows_counted, sum(f.revenue) as revenue
+from analytics.fct_bookings as f
+join wide_listings as w on w.listing_id = f.listing_id
+</code></pre>
+<p>For the whole quarter, which you load in Stage 6:</p>
+<pre><code class="language-text">┌──────────────┬───────────────┐
+│ rows_counted │    revenue    │
+│    int64     │ decimal(38,2) │
+├──────────────┼───────────────┤
+│        10745 │    2123354.64 │
+└──────────────┴───────────────┘
+</code></pre>
+<p>The true total is 1,200,000.00 from 6,059 bookings. The join reports 2,123,354.64. Hoa would plan next quarter on 900,000 dollars that do not exist.</p>
+<p>With only the first week loaded, you get 181 rows and 32249.02. The true values are 105 rows and 18756.02.</p>
+<p>Your <code>stg_cities</code> prevents this. It uses <code>select distinct</code> after cleaning, so each city has one row.</p>
+<h2>Lost rows: an inner join and a missing key</h2>
+<p>An <strong>inner join</strong> keeps only rows that match. Suppose someone deletes Hoi An from the sheet:</p>
+<pre><code class="language-sql">with sheet as (
+    select * from analytics.stg_cities where city &lt;&gt; 'Hoi An'
+)
+select
+    (select count(*) from analytics.stg_listings join sheet using (city)) as inner_join,
+    (select count(*) from analytics.stg_listings left join sheet using (city)) as left_join
+</code></pre>
+<pre><code class="language-text">┌────────────┬───────────┐
+│ inner_join │ left_join │
+│   int64    │   int64   │
+├────────────┼───────────┤
+│        105 │       120 │
+└────────────┴───────────┘
+</code></pre>
+<p>The inner join drops 15 listings. Their bookings drop out of every report that joins through them. In the whole quarter, revenue falls from 1,200,000.00 to 1,042,288.14.</p>
+<p>A left join keeps all 120. Hoi An then has an empty region, which you can see and fix.</p>
+<h2>Count the rows before and after every join</h2>
+<p>This is the habit that catches both mistakes. Count the left table. Join. Count again.</p>
+<ul>
+<li>More rows than before: the right side has duplicate keys.</li>
+<li>Fewer rows than before: the join dropped rows with no match.</li>
+</ul>
+<p><code>count(*)</code> against <code>count(distinct booking_id)</code> also shows a fan-out.</p>
+<h2>Fix the dimension, do not hide it</h2>
+<p>It is tempting to put <code>distinct</code> on the result. Do not. Here is <code>sum(distinct f.revenue)</code> on the fanned-out join, for the whole quarter:</p>
+<pre><code class="language-text">┌───────────────┐
+│    revenue    │
+│ decimal(38,2) │
+├───────────────┤
+│      77348.71 │
+└───────────────┘
+</code></pre>
+<p><code>distinct</code> removes equal <strong>amounts</strong>, also from different bookings. The answer went from too big to far too small.</p>
+<p>Fix the table that has the duplicates, so that it has one row per key. The project already watches <code>listing_id</code> in <code>dim_listings</code> with a <code>unique</code> test. If the duplicate sheet rows reach <code>dim_listings</code>, <code>dbt build</code> fails:</p>
+<pre><code class="language-text">3 of 4 OK created sql table model analytics.dim_listings ....................... [OK 212 in 0.09s]
+4 of 4 FAIL 46 unique_dim_listings_listing_id .................................. [FAIL 46 in 0.04s]
+</code></pre>
+<p>The table was built with 212 rows. The test then found 46 listing ids that appear more than once. You write more tests like this in Stage 5.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>join</code> where you need <code>left join</code>.</strong> Plain <code>join</code> is an inner join.</li>
+<li><strong>Trusting a hand-made sheet.</strong> It can hold the same city twice, or spell it in two ways.</li>
+<li><strong>Checking only that the query runs.</strong> Both traps run without an error.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

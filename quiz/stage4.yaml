@@ -1,0 +1,113 @@
+topic: stage4_star
+questions:
+  - id: stage4_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is the grain of `fct_bookings`?"
+    options:
+      a: "One row per booking"
+      b: "One row per night of each booking"
+      c: "One row per listing per day"
+      d: "One row per change of a booking"
+    answer: a
+    explanation: |
+      `fct_bookings` has one row for each booking. The number of nights is a column, `nights`, not extra rows.
+    related_item: grain_and_star
+
+  - id: stage4_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You have `nights`, `amount`, `city`, `username` and `is_weekend`. Which columns belong to dimensions?"
+    options:
+      a: "`nights`, `amount` and `city`"
+      b: "`city`, `username` and `is_weekend`"
+      c: "`amount` and `is_weekend` only"
+      d: "All five, because each one describes a booking"
+    answer: b
+    explanation: |
+      `city`, `username` and `is_weekend` describe a listing, a user and a day. You group and filter by them. `nights` and `amount` are numbers of the booking event, so they are in the fact.
+    related_item: grain_and_star
+
+  - id: stage4_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "No booking is paid on one day in March. You left join `dim_dates` to `fct_bookings` on `paid_date`. What do you get for that day?"
+    options:
+      a: "No row, so the chart skips it"
+      b: "An error about a missing key"
+      c: "One row, with no booking matched"
+      d: "A copy of the row of the day before"
+    answer: c
+    explanation: |
+      `dim_dates` has every day, and a left join from it keeps every day. With no match, the fact columns are empty. `count(f.booking_id)` gives 0 and `coalesce(sum(f.revenue), 0)` gives 0.
+    related_item: dim_dates
+
+  - id: stage4_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Hoi An is missing from the city sheet. `dim_listings` uses an inner join to the sheet. What happens to the 15 Hoi An listings?"
+    options:
+      a: "They stay, with an empty region"
+      b: "dbt stops with a join error"
+      c: "They get the region of another city"
+      d: "They are dropped, with no error"
+    answer: d
+    explanation: |
+      An inner join keeps only rows that match. The table has 105 rows instead of 120, and nothing warns you. A left join from listings keeps them with an empty region.
+    related_item: dim_listings
+
+  - id: stage4_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A listing matches three rows of the city sheet. One booking of 244.26 joins to that listing. What does `sum(revenue)` give for it after both joins?"
+    options:
+      a: "732.78"
+      b: "244.26"
+      c: "81.42"
+      d: "0, because the keys clash"
+    answer: a
+    explanation: |
+      The booking row is repeated once for each match, so it is added three times: 3 x 244.26 = 732.78. This is a fan-out.
+    related_item: join_traps
+
+  - id: stage4_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A join fans out. Someone changes `sum(revenue)` to `sum(distinct revenue)`. What happens?"
+    options:
+      a: "The total is correct again"
+      b: "Bookings with equal amounts count once"
+      c: "Only the repeated rows are removed from it"
+      d: "DuckDB refuses to run the query"
+    answer: b
+    explanation: |
+      Option b is right. `distinct` compares values, not bookings, so two bookings of the same price count once. Fix the table that has duplicate keys.
+    related_item: join_traps
+
+  - id: stage4_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "An needs the team's revenue in a new model. What should she do?"
+    options:
+      a: "Write `sum(amount)` over all bookings"
+      b: "Write the paid rule again in the model"
+      c: "Add up `revenue` from `fct_bookings`"
+      d: "Copy `amount` from the raw bookings table"
+    answer: c
+    explanation: |
+      The rule is written once, in `fct_bookings`. Every later model adds up that column. If the rule changes, you change one file.
+    related_item: fct_bookings
+
+  - id: stage4_08
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is the last day of `range(date '2020-01-01', date '2020-04-01', interval 1 day)`?"
+    options:
+      a: "1 April 2020"
+      b: "30 March 2020"
+      c: "29 February 2020"
+      d: "31 March 2020"
+    answer: d
+    explanation: |
+      `range` includes the start and leaves the end out. The last value is the day before 1 April.
+    related_item: dim_dates

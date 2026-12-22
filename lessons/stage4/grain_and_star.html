@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Grain, facts and dimensions</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Grain, facts and dimensions</h1>
+<p>Hoa asks how many nights were booked in Hoi An. The nights are on the bookings. The city is on the listings. In this stage you put them in tables that are easy to join.</p>
+<h2>Grain: what one row is. Write it down first</h2>
+<p>The <strong>grain</strong> of a table is what one row stands for. Write it down before you write the query.</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Grain</th>
+<th>Rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fct_bookings</code></td>
+<td>one row per booking</td>
+<td>one per booking you have loaded</td>
+</tr>
+<tr>
+<td><code>dim_listings</code></td>
+<td>one row per listing</td>
+<td>120</td>
+</tr>
+<tr>
+<td><code>dim_users</code></td>
+<td>one row per user</td>
+<td>1,500</td>
+</tr>
+<tr>
+<td><code>dim_dates</code></td>
+<td>one row per day, 1 January to 31 March 2020</td>
+<td>91</td>
+</tr>
+</tbody>
+</table>
+<p>If you know the grain, you can test it. After you build <code>fct_bookings</code>, the two numbers here must be equal:</p>
+<pre><code class="language-sql">select count(*) as all_rows, count(distinct booking_id) as bookings from analytics.fct_bookings
+</code></pre>
+<pre><code class="language-text">┌──────────┬──────────┐
+│ all_rows │ bookings │
+│  int64   │  int64   │
+├──────────┼──────────┤
+│      105 │      105 │
+└──────────┴──────────┘
+</code></pre>
+<p>105 is the first week of bookings. If you loaded more days, your number is bigger.</p>
+<h2>Facts and dimensions</h2>
+<p>A <strong>fact</strong> table holds events with numbers. A booking is an event. <code>nights</code>, <code>amount</code> and <code>revenue</code> are its numbers.</p>
+<p>A <strong>dimension</strong> table describes the things in those events: the listing, the user and the day. You group and filter by its columns, such as <code>city</code> or <code>is_weekend</code>.</p>
+<p>Here is booking 44 in <code>fct_bookings</code>:</p>
+<pre><code class="language-text">┌────────────┬─────────┬────────────┬──────────────┬────────────┬─────────┬────────┬───────────────┬───────────────┐
+│ booking_id │ user_id │ listing_id │ created_date │ paid_date  │ status  │ nights │    amount     │    revenue    │
+│   int32    │  int32  │   int32    │     date     │    date    │ varchar │ int32  │ decimal(12,2) │ decimal(12,2) │
+├────────────┼─────────┼────────────┼──────────────┼────────────┼─────────┼────────┼───────────────┼───────────────┤
+│         44 │       5 │          2 │ 2020-01-04   │ 2020-01-05 │ paid    │      2 │        244.26 │        244.26 │
+└────────────┴─────────┴────────────┴──────────────┴────────────┴─────────┴────────┴───────────────┴───────────────┘
+</code></pre>
+<p>It holds keys (<code>user_id</code>, <code>listing_id</code>, two dates) and numbers. It holds no city. The city is in <code>dim_listings</code>, under the key <code>listing_id</code>.</p>
+<p><code>revenue</code> is the team&rsquo;s rule: the amount when the booking is paid, otherwise 0. It is written here and nowhere else. Later models only add up this column.</p>
+<h2>Why a star</h2>
+<p><img alt="fct_bookings in the middle with one row per booking and the values of booking 44. Arrows go to dim_listings on listing_id, to dim_users on user_id and to dim_dates on created_date or paid_date." src="../../images/stage4/grain_and_star/01_star.png" /></p>
+<p>This shape is a <strong>star schema</strong>. The fact is in the middle and the dimensions are around it. Any question needs one join from the fact to each dimension it uses. An, the analyst, does not have to remember a chain of five tables.</p>
+<h2>A date table, for days with no bookings</h2>
+<p><code>fct_bookings</code> only has days on which something happened. A day with no sales has no row, so a chart would skip it. <code>dim_dates</code> has every day. Start from it and use a left join:</p>
+<pre><code class="language-sql">select d.date_day, d.day_name, d.is_weekend,
+       count(f.booking_id) as paid_that_day, coalesce(sum(f.revenue), 0) as revenue
+from analytics.dim_dates as d
+left join analytics.fct_bookings as f on f.paid_date = d.date_day
+where d.date_day between date '2020-01-01' and date '2020-01-10'
+group by all
+order by d.date_day
+</code></pre>
+<pre><code class="language-text">┌────────────┬───────────┬────────────┬───────────────┬───────────────┐
+│  date_day  │ day_name  │ is_weekend │ paid_that_day │    revenue    │
+│    date    │  varchar  │  boolean   │     int64     │ decimal(38,2) │
+├────────────┼───────────┼────────────┼───────────────┼───────────────┤
+│ 2020-01-01 │ Wednesday │ false      │             9 │       2270.34 │
+│ 2020-01-02 │ Thursday  │ false      │            10 │       1962.60 │
+│ 2020-01-03 │ Friday    │ false      │            11 │       2686.60 │
+│ 2020-01-04 │ Saturday  │ true       │            12 │       2451.12 │
+│ 2020-01-05 │ Sunday    │ true       │            10 │       2014.08 │
+│ 2020-01-06 │ Monday    │ false      │            15 │       3561.90 │
+│ 2020-01-07 │ Tuesday   │ false      │            15 │       3809.38 │
+│ 2020-01-08 │ Wednesday │ false      │             0 │          0.00 │
+│ 2020-01-09 │ Thursday  │ false      │             0 │          0.00 │
+│ 2020-01-10 │ Friday    │ false      │             0 │          0.00 │
+└────────────┴───────────┴────────────┴───────────────┴───────────────┘
+  10 rows                                                   5 columns
+</code></pre>
+<p>8 to 10 January show 0 because only the first week is loaded. The days are still there.</p>
+<h2>Our keys come from the app</h2>
+<p><code>booking_id</code>, <code>listing_id</code> and <code>user_id</code> are made by the app and never change. We use them as they are. Some keys do change, or clash between two systems. Then you make your own. The data modeling course explains when.</p>
+<h2>Dimensions join later</h2>
+<p><code>fct_bookings</code> joins nothing. It does not copy the city or the listing name. You join a dimension when a question needs it. If a listing gets a new name, only <code>dim_listings</code> changes.</p>
+<h2>Worked example: nights in Hoi An</h2>
+<p>Run this after you finish the three exercises of this page. Your warehouse needs the three tables it reads. Save the query as <code>try.sql</code> in the <code>stack</code> folder:</p>
+<pre><code class="language-sql">select sum(f.nights) as nights
+from analytics.fct_bookings as f
+join analytics.dim_listings as d on d.listing_id = f.listing_id
+where d.city = 'Hoi An'
+</code></pre>
+<p>From the <code>stack</code> folder:</p>
+<pre><code class="language-bash">uv run python tools/query.py try.sql
+</code></pre>
+<pre><code class="language-text">┌────────┐
+│ nights │
+│ int128 │
+├────────┤
+│     58 │
+└────────┘
+</code></pre>
+<p>One join and one <code>sum</code>. <code>join</code> finds the listing of each booking, <code>where</code> keeps Hoi An, <code>sum</code> adds the nights. 58 is for the first week only.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>No grain in your head.</strong> A table with &ldquo;one row per booking per night&rdquo; looks almost the same and gives bigger sums.</li>
+<li><strong>Writing the revenue rule again.</strong> <code>sum(amount)</code> counts pending, cancelled and refunded bookings too. Add up <code>revenue</code>.</li>
+<li><strong>Counting days from the fact.</strong> A day with no bookings is missing there. Start from <code>dim_dates</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
