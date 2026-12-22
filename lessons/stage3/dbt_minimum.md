@@ -1,6 +1,6 @@
 # The dbt you need for this project
 
-Your raw tables hold text, exactly as it arrived. An wants numbers and dates. Tuan uses **dbt**, a tool that builds tables and views in your warehouse from `select` statements.
+Most columns in your raw tables are still text. An wants numbers and dates. Tuan uses **dbt**, a tool that builds tables and views in your warehouse from `select` statements.
 
 This page teaches only what this project needs.
 
@@ -21,6 +21,8 @@ The dbt project is in `stack/transform`:
 | `models/` | The models, and `.yml` files that describe them |
 | `tests/` | Queries that look for bad rows |
 
+A `.yml` file can read an environment variable with `{{ env_var('NAME', 'default') }}`. dbt uses the value of `NAME`. If `NAME` is not set, it uses `default`.
+
 ## Run dbt from stack/transform
 
 dbt looks for `dbt_project.yml` in the folder you are in. So move there first:
@@ -40,7 +42,9 @@ A model never writes a table name by hand. It uses one of two functions:
 
 dbt reads these calls and knows what must be built first. You never list the order yourself.
 
-![The dbt graph of this project: four raw sources feed four staging views, which feed four star tables and then mart_daily_revenue. The path from bookings to stg_bookings to fct_bookings to the mart is highlighted.](../../images/stage3/dbt_minimum/01_project_graph.png)
+![The dbt graph of this project: four raw sources feed four staging views, followed by four star tables and then mart_daily_revenue. No arrow goes into dim_dates. The path from bookings to stg_bookings to fct_bookings to the mart is highlighted.](../../images/stage3/dbt_minimum/01_project_graph.png)
+
+`dim_dates` has no arrow into it. It reads no table: its query makes the dates itself.
 
 ## Views and tables
 

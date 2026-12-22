@@ -12,7 +12,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 </head>
 <body>
 <h1>The dbt you need for this project</h1>
-<p>Your raw tables hold text, exactly as it arrived. An wants numbers and dates. Tuan uses <strong>dbt</strong>, a tool that builds tables and views in your warehouse from <code>select</code> statements.</p>
+<p>Most columns in your raw tables are still text. An wants numbers and dates. Tuan uses <strong>dbt</strong>, a tool that builds tables and views in your warehouse from <code>select</code> statements.</p>
 <p>This page teaches only what this project needs.</p>
 <h2>A model is a select in a file</h2>
 <p>A <strong>model</strong> is one <code>.sql</code> file that holds one <code>select</code>. You never write <code>create table</code>. dbt wraps your <code>select</code> in <code>create view</code> or <code>create table</code> and runs it.</p>
@@ -45,6 +45,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 </tr>
 </tbody>
 </table>
+<p>A <code>.yml</code> file can read an environment variable with <code>{{ env_var('NAME', 'default') }}</code>. dbt uses the value of <code>NAME</code>. If <code>NAME</code> is not set, it uses <code>default</code>.</p>
 <h2>Run dbt from stack/transform</h2>
 <p>dbt looks for <code>dbt_project.yml</code> in the folder you are in. So move there first:</p>
 <pre><code class="language-bash">cd ~/learn_capstone/stack/transform
@@ -57,7 +58,8 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <li><code>{{ ref('stg_users') }}</code> reads another model.</li>
 </ul>
 <p>dbt reads these calls and knows what must be built first. You never list the order yourself.</p>
-<p><img alt="The dbt graph of this project: four raw sources feed four staging views, which feed four star tables and then mart_daily_revenue. The path from bookings to stg_bookings to fct_bookings to the mart is highlighted." src="../../images/stage3/dbt_minimum/01_project_graph.png" /></p>
+<p><img alt="The dbt graph of this project: four raw sources feed four staging views, followed by four star tables and then mart_daily_revenue. No arrow goes into dim_dates. The path from bookings to stg_bookings to fct_bookings to the mart is highlighted." src="../../images/stage3/dbt_minimum/01_project_graph.png" /></p>
+<p><code>dim_dates</code> has no arrow into it. It reads no table: its query makes the dates itself.</p>
 <h2>Views and tables</h2>
 <p><code>dbt_project.yml</code> sets this once per folder:</p>
 <ul>

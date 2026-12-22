@@ -19,7 +19,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <ul>
 <li>names the columns,</li>
 <li>casts them to real types,</li>
-<li>cleans values that are wrong on the page, such as a typo.</li>
+<li>cleans values that are wrong in the source, such as a typo.</li>
 </ul>
 <p>It selects the columns one by one. It leaves out <code>_loaded_at</code>, which only your pipeline needs.</p>
 <h2>No joins and no business rules</h2>
@@ -75,7 +75,7 @@ select
 │ 2020-01-04   │ 2020-01-05     │
 └──────────────┴────────────────┘
 </code></pre>
-<p>One booking, two days. With <code>timestamptz</code>, a booking made late in the evening UTC counts on the next day on a computer in Hanoi. An&rsquo;s daily numbers would depend on whose laptop ran the build. Use <code>timestamp</code>.</p>
+<p>One booking, two days. Midnight in Hanoi is 17:00 UTC. With <code>timestamptz</code>, every booking made from 17:00 UTC on counts on the next day on a computer in Hanoi. In the whole quarter that is 2,204 of 6,059 bookings. An&rsquo;s daily numbers would depend on whose laptop ran the build. Use <code>timestamp</code>.</p>
 <h2>Sheets kept by hand</h2>
 <p>Bao&rsquo;s sales team types the city sheet. <code>raw.city_sheet</code> has six rows:</p>
 <pre><code>┌─────────┬─────────┬────────────────┐

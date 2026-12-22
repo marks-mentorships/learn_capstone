@@ -10,7 +10,7 @@ A staging model does three things:
 
 - names the columns,
 - casts them to real types,
-- cleans values that are wrong on the page, such as a typo.
+- cleans values that are wrong in the source, such as a typo.
 
 It selects the columns one by one. It leaves out `_loaded_at`, which only your pipeline needs.
 
@@ -71,7 +71,7 @@ uv run python /tmp/tz.py
 └──────────────┴────────────────┘
 ```
 
-One booking, two days. With `timestamptz`, a booking made late in the evening UTC counts on the next day on a computer in Hanoi. An's daily numbers would depend on whose laptop ran the build. Use `timestamp`.
+One booking, two days. Midnight in Hanoi is 17:00 UTC. With `timestamptz`, every booking made from 17:00 UTC on counts on the next day on a computer in Hanoi. In the whole quarter that is 2,204 of 6,059 bookings. An's daily numbers would depend on whose laptop ran the build. Use `timestamp`.
 
 ## Sheets kept by hand
 
