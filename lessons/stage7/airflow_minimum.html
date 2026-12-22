@@ -37,7 +37,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p><code>task_id</code> is the name of the task. <code>bash_command</code> is the command. <code>cwd</code> is the folder the command runs in. Without <code>cwd</code>, <code>python -m pipeline.steps</code> cannot find the <code>pipeline</code> package.</p>
 <p>A command can contain <code>{{ ds }}</code>. Airflow replaces it with the date of the run, just before the task starts. The next lesson explains which date that is.</p>
 <h2>Keep the DAG thin</h2>
-<p>The DAG holds the schedule, the order and the retries. The logic stays in <code>pipeline/</code>. Each task calls one step:</p>
+<p>The DAG holds the schedule, the order and the retries. The logic stays in <code>pipeline/</code>. Each task calls one step. You can do the same from <code>~/learn_capstone/stack</code>, with the API running:</p>
 <pre><code class="language-bash">uv run python -m pipeline.steps ingest --day 2020-01-08
 </code></pre>
 <p>So you can run any step by hand, without Airflow. A fix in <code>pipeline/</code> also fixes the scheduled run.</p>
@@ -48,7 +48,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p>2 retries means up to 3 attempts: the first try and two more. <code>retry_delay</code> is the wait between them.</p>
 <h2>A task whose upstream failed does not run</h2>
 <p>The tasks before a task are its <strong>upstream</strong> tasks. When one of them fails for good, the task after it does not start.</p>
-<p>We ran a small DAG with <code>first &gt;&gt; second &gt;&gt; third</code>, where the command of <code>second</code> is <code>exit 1</code>, with 2 retries. Airflow tried <code>second</code> three times. These were the final states (columns trimmed):</p>
+<p>We ran a small DAG with <code>first &gt;&gt; second &gt;&gt; third</code>, where the command of <code>second</code> is <code>exit 1</code>, with 2 retries. Airflow tried <code>second</code> three times. These were the final states (columns trimmed, rows sorted):</p>
 <pre><code class="language-text">task_id    state
 first      success
 second     failed
@@ -143,6 +143,7 @@ uv run airflow dags test homestay_daily 2020-01-09
 <pre><code class="language-text">2020-01-09: 26 bookings changed
 DagRun Finished: dag_id=homestay_daily, logical_date=2020-01-09 00:00:00+00:00, ... state=success, ...
 </code></pre>
+<p><code>dags test</code> is a manual run. <code>{{ ds }}</code> is the date you typed. The same line also shows <code>data_interval_start</code> and <code>data_interval_end</code> with other dates. Ignore them here. The next lesson is about scheduled runs.</p>
 <p>After the success line you may see a long traceback that ends in <code>MissingGreenlet</code>. It comes from closing Airflow&rsquo;s database. The run has already succeeded.</p>
 <p>If the API is not running, <code>ingest</code> fails and Airflow waits 5 minutes before each retry. Press <code>Ctrl+C</code>, start the API and run the command again.</p>
 <p>Stop the API with <code>Ctrl+C</code> when you are done.</p>

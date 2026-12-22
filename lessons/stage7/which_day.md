@@ -42,7 +42,7 @@ bash_command="python -m pipeline.steps ingest --day {{ ds }}"
 
 Each run keeps its own `ds`. If Tuan reruns the run for 10 January a week later, `ds` is still `2020-01-10`.
 
-`date.today()` gives the date of the computer now. A rerun would load a different day each time. Here is the same step for a date with no bookings in our data:
+`date.today()` gives the date of the computer now. A rerun would load a different day each time. Here is the same step for a date with no bookings in our data. Run it from `~/learn_capstone/stack`, with the API running:
 
 ```bash
 uv run python -m pipeline.steps ingest --day 2026-12-22
@@ -52,7 +52,7 @@ uv run python -m pipeline.steps ingest --day 2026-12-22
 2026-12-22: 0 bookings changed
 ```
 
-The exit code is 0, so a scheduler counts this as a success. The expected 10 January would have brought real rows.
+The exit code is 0, so a scheduler counts this as a success. If the run was meant to load 10 January, that day is still missing, and nothing failed.
 
 ## `catchup=False` and `max_active_runs=1`
 

@@ -33,12 +33,12 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <pre><code class="language-python">bash_command=&quot;python -m pipeline.steps ingest --day {{ ds }}&quot;
 </code></pre>
 <p>Each run keeps its own <code>ds</code>. If Tuan reruns the run for 10 January a week later, <code>ds</code> is still <code>2020-01-10</code>.</p>
-<p><code>date.today()</code> gives the date of the computer now. A rerun would load a different day each time. Here is the same step for a date with no bookings in our data:</p>
+<p><code>date.today()</code> gives the date of the computer now. A rerun would load a different day each time. Here is the same step for a date with no bookings in our data. Run it from <code>~/learn_capstone/stack</code>, with the API running:</p>
 <pre><code class="language-bash">uv run python -m pipeline.steps ingest --day 2026-12-22
 </code></pre>
 <pre><code class="language-text">2026-12-22: 0 bookings changed
 </code></pre>
-<p>The exit code is 0, so a scheduler counts this as a success. The expected 10 January would have brought real rows.</p>
+<p>The exit code is 0, so a scheduler counts this as a success. If the run was meant to load 10 January, that day is still missing, and nothing failed.</p>
 <h2><code>catchup=False</code> and <code>max_active_runs=1</code></h2>
 <p>With <code>catchup=True</code>, a scheduler creates one run for every missed tick since <code>start_date</code>. For this DAG that is 91 runs. With <code>catchup=False</code>, it skips the old ticks and goes on from the latest one.</p>
 <p>Your DAG also has an <code>end_date</code> in 2020, because the data ends there. With <code>catchup=False</code>, switching it on in a scheduler today would create no runs.</p>

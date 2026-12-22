@@ -37,7 +37,7 @@ A command can contain `{{ ds }}`. Airflow replaces it with the date of the run, 
 
 ## Keep the DAG thin
 
-The DAG holds the schedule, the order and the retries. The logic stays in `pipeline/`. Each task calls one step:
+The DAG holds the schedule, the order and the retries. The logic stays in `pipeline/`. Each task calls one step. You can do the same from `~/learn_capstone/stack`, with the API running:
 
 ```bash
 uv run python -m pipeline.steps ingest --day 2020-01-08
@@ -59,7 +59,7 @@ default_args={"retries": 2, "retry_delay": timedelta(minutes=5)}
 
 The tasks before a task are its **upstream** tasks. When one of them fails for good, the task after it does not start.
 
-We ran a small DAG with `first >> second >> third`, where the command of `second` is `exit 1`, with 2 retries. Airflow tried `second` three times. These were the final states (columns trimmed):
+We ran a small DAG with `first >> second >> third`, where the command of `second` is `exit 1`, with 2 retries. Airflow tried `second` three times. These were the final states (columns trimmed, rows sorted):
 
 ```text
 task_id    state
@@ -168,6 +168,8 @@ The output is long. Look for these two parts (the lines are shortened):
 2020-01-09: 26 bookings changed
 DagRun Finished: dag_id=homestay_daily, logical_date=2020-01-09 00:00:00+00:00, ... state=success, ...
 ```
+
+`dags test` is a manual run. `{{ ds }}` is the date you typed. The same line also shows `data_interval_start` and `data_interval_end` with other dates. Ignore them here. The next lesson is about scheduled runs.
 
 After the success line you may see a long traceback that ends in `MissingGreenlet`. It comes from closing Airflow's database. The run has already succeeded.
 
