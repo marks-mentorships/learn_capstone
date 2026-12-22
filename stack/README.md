@@ -8,7 +8,7 @@ TODO: name each step, from the booking API and the files to the dashboard, and t
 
 ## Run it
 
-TODO: the commands that start the API, load the quarter and open the dashboard.
+TODO: the commands that install requirements.txt, start the API, load the quarter and open the dashboard.
 
 ## What revenue means
 
