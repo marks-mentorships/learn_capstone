@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Loading again without breaking anything</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Loading again without breaking anything</h1>
+<h2>Runs fail halfway</h2>
+<p>A file is cut off, or a column is renamed, and the load stops in the middle. Somebody fixes the file and runs the load again. A load must be safe to run a second time.</p>
+<h2>Snapshot files: replace the whole table</h2>
+<p>A <strong>snapshot</strong> file holds everything as it is now, not only what changed. All three files are snapshots. So each load <strong>replaces</strong> the table:</p>
+<pre><code class="language-sql">create or replace table raw.listings as
+select ...
+</code></pre>
+<p>Run it once or ten times: <code>raw.listings</code> has 120 rows. If you appended instead, the second run would give you 240.</p>
+<h2>Half-updated is worse than old</h2>
+<p>Suppose the new files are broken: <code>listings.csv</code> is cut to 10 rows, and <code>city_sheet.csv</code> has lost the column <code>commission_pct</code>. You load the three files one by one, checking each one just before its load. This is the result, from a test on a copy of the warehouse:</p>
+<pre><code>no transaction
+  before: {'listings': 120, 'users': 1500, 'city_sheet': 6}
+  error:  city_sheet.csv: missing columns ['commission_pct'], unexpected columns []
+  after:  {'listings': 10, 'users': 1500, 'city_sheet': 6}
+one transaction
+  before: {'listings': 120, 'users': 1500, 'city_sheet': 6}
+  error:  city_sheet.csv: missing columns ['commission_pct'], unexpected columns []
+  after:  {'listings': 120, 'users': 1500, 'city_sheet': 6}
+</code></pre>
+<p>Look at the first <code>after</code> line. The error was about the sheet, but <code>listings</code> now has 10 rows instead of 120. A report that counts listings runs without any error and shows the wrong number.</p>
+<p>With the old data, the numbers are a day late but they agree with each other. With mixed data, they are wrong.</p>
+<p><img alt="Two timelines of the same broken load. Without a transaction, listings and users are new and the city sheet is old. With one transaction, all three stay old." src="../../images/stage1/safe_reloads/01_half_updated.png" /></p>
+<h2>Transactions</h2>
+<p>A <strong>transaction</strong> is a group of statements that all take effect, or none do.</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>begin</code></td>
+<td>Start the transaction</td>
+</tr>
+<tr>
+<td><code>commit</code></td>
+<td>Keep every change since <code>begin</code></td>
+</tr>
+<tr>
+<td><code>rollback</code></td>
+<td>Undo every change since <code>begin</code></td>
+</tr>
+</tbody>
+</table>
+<p>Try it on a throwaway table. <code>duckdb.connect()</code> with no file name keeps the database in memory, so your warehouse is not touched. Save this as <code>try_rollback.py</code> in the <code>stack</code> folder:</p>
+<pre><code class="language-python">import duckdb
+
+con = duckdb.connect()  # in memory
+con.execute(&quot;create table t as select * from range(120)&quot;)
+
+
+def rows():
+    return con.execute(&quot;select count(*) from t&quot;).fetchone()[0]
+
+
+print(&quot;start   &quot;, rows())
+con.execute(&quot;begin&quot;)
+con.execute(&quot;delete from t&quot;)
+print(&quot;deleted &quot;, rows())
+con.execute(&quot;rollback&quot;)
+print(&quot;rollback&quot;, rows())
+</code></pre>
+<pre><code class="language-bash">uv run python try_rollback.py
+</code></pre>
+<pre><code>start    120
+deleted  0
+rollback 120
+</code></pre>
+<p>Inside the transaction the table was empty. After <code>rollback</code> all 120 rows are back. Delete <code>try_rollback.py</code> when you are done.</p>
+<p>In DuckDB, <code>create or replace table</code> can be rolled back too. Not every database allows this.</p>
+<p>In Python, the shape is:</p>
+<pre><code class="language-python">con.execute(&quot;begin&quot;)
+try:
+    ...  # the loads
+except Exception:
+    con.execute(&quot;rollback&quot;)
+    raise
+con.execute(&quot;commit&quot;)
+</code></pre>
+<h2>An empty file is a failure</h2>
+<p>A file with a header and no rows loads without any error. You get a table with 0 rows. The company did not delete all its listings, so something went wrong when the file was made.</p>
+<p>Count the rows after each load. If the count is 0, raise an error. The transaction then brings the old table back.</p>
+<h2>Raise errors, do not print them</h2>
+<p><code>print("something is wrong")</code> lets the program go on. It ends as a success, and the next step uses bad data.</p>
+<p><code>raise</code> stops the program with an error. Whatever runs your load can see that it failed. The bare <code>raise</code> in <code>except</code> passes on the same error after the rollback.</p>
+<h2>The checkpoint</h2>
+<p>The stage ends with a <strong>checkpoint</strong>: you run your own pipeline on your own warehouse. Then you write one query, and run it like this, from the <code>stack</code> folder:</p>
+<pre><code class="language-bash">uv run python tools/query.py checkpoints/stage1_files.sql
+</code></pre>
+<p><code>tools/query.py</code> is given. It runs the SQL file on the warehouse, read-only, and prints the result.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>begin</code> without <code>rollback</code>.</strong> You must undo the changes when something fails.</li>
+<li><strong><code>except</code> without <code>raise</code>.</strong> The error disappears and the run looks fine.</li>
+<li><strong><code>commit</code> inside the loop.</strong> Each file is then saved on its own, and you are back to mixed data.</li>
+<li><strong>No delimiter.</strong> The city sheet needs <code>;</code>, in the column check and in the load.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

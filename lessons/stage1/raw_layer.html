@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The raw layer</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>The raw layer</h1>
+<p>The company gave you three files. In this stage you copy them into the warehouse.</p>
+<p>The first copy is called the <strong>raw layer</strong>: the data exactly as it arrived, typos included. You clean it later.</p>
+<p><img alt="city_sheet.csv on the left and raw.city_sheet on the right hold the same six rows, including Hanio and 12,5. The table has one extra column, _loaded_at." src="../../images/stage1/raw_layer/01_as_it_arrived.png" /></p>
+<h2>DuckDB is one file</h2>
+<p>The warehouse is one DuckDB file, <code>stack/warehouse/homestay.duckdb</code>. There is no server to start. Python opens the file:</p>
+<pre><code class="language-python">from pipeline.warehouse import connect
+
+with connect() as con:
+    print(con.execute(&quot;select 42&quot;).fetchone())
+</code></pre>
+<p><code>connect()</code> is given to you in <code>pipeline/warehouse.py</code>. It creates the folder and the file if they are missing. The <code>with</code> block closes the file at the end.</p>
+<p><code>con.execute()</code> runs one SQL statement. <code>fetchone()</code> returns the first row as a tuple, so this prints <code>(42,)</code>.</p>
+<h2>Schemas</h2>
+<p>A <strong>schema</strong> is a named group of tables inside the database. You write <code>raw.city_sheet</code> for the table <code>city_sheet</code> in the schema <code>raw</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Schema</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>raw</code></td>
+<td>Data as it arrived</td>
+</tr>
+<tr>
+<td><code>analytics</code></td>
+<td>Cleaned tables, built from Stage 3 on</td>
+</tr>
+<tr>
+<td><code>ops</code></td>
+<td>Notes about your runs</td>
+</tr>
+</tbody>
+</table>
+<p><code>connect()</code> creates <code>raw</code> and <code>ops</code>. <code>analytics</code> appears in Stage 3.</p>
+<h2>Load first, clean later</h2>
+<p>This order is called <strong>ELT</strong>: extract, load, transform. You load the data into the warehouse, then transform it there with SQL.</p>
+<p>If a cleaning rule turns out to be wrong, the original value is still in <code>raw</code>. You fix the rule and run it again. You do not have to ask anyone for the file.</p>
+<h2>Why every raw column is text</h2>
+<p>DuckDB can read a CSV file with <code>read_csv()</code>. By default it <strong>guesses</strong> a type for each column. This is what it guesses for two columns of <code>listings.csv</code>:</p>
+<pre><code>┌───────────────┬────────────┐
+│ nightly_price │ listed_on  │
+│    double     │    date    │
+├───────────────┼────────────┤
+│         104.0 │ 2019-11-03 │
+│         112.0 │ 2019-11-03 │
+└───────────────┴────────────┘
+</code></pre>
+<p>The file says <code>104.00</code>. The table says <code>104.0</code>, because the value is now a number. With <code>all_varchar = true</code>, every column is text (<code>VARCHAR</code> is DuckDB&rsquo;s text type), and nothing is rewritten:</p>
+<pre><code>┌───────────────┬────────────┐
+│ nightly_price │ listed_on  │
+│    varchar    │  varchar   │
+├───────────────┼────────────┤
+│ 104.00        │ 2019-11-03 │
+│ 112.00        │ 2019-11-03 │
+└───────────────┴────────────┘
+</code></pre>
+<p>A guess also depends on what is in the file today. Tomorrow&rsquo;s file can lead to a different type.</p>
+<p>Now look at the city sheet. Somebody typed one commission as <code>12,5</code>, with a comma. DuckDB guesses text for this column, so the value survives. But suppose you decide the type yourself and ask for a number. Run this from the <code>stack</code> folder:</p>
+<pre><code class="language-bash">uv run python -c &quot;import duckdb; duckdb.sql(\&quot;select try_cast('12,5' as decimal(4, 1)) as commission\&quot;).show()&quot;
+</code></pre>
+<pre><code>┌──────────────┐
+│  commission  │
+│ decimal(4,1) │
+├──────────────┤
+│         NULL │
+└──────────────┘
+</code></pre>
+<p>A <strong>cast</strong> converts a value to another type. <code>try_cast</code> returns <code>NULL</code> when it cannot, so the commission is gone and no error tells you. Plain <code>cast</code> stops instead:</p>
+<pre><code>Conversion Error: Could not convert string &quot;12,5&quot; to DECIMAL(4,1)
+</code></pre>
+<p>As text, <code>12,5</code> is stored safely. In Stage 3 you replace the comma with a dot, then cast.</p>
+<h2>_loaded_at</h2>
+<p>You add one column that is not in the file: <code>_loaded_at</code>, the time of the load. It answers &ldquo;how old is this data?&rdquo;. The underscore shows that the pipeline added it.</p>
+<pre><code class="language-sql">select *, current_timestamp as _loaded_at
+from ...
+</code></pre>
+<h2>Files change shape</h2>
+<p>Someone renames <code>commission_pct</code> in the sheet. A load still succeeds, and the column you expect is gone. So read the header, the first line of the file, <strong>before</strong> you load. Stop if a name is missing or new.</p>
+<p>The exercise <code>check_columns</code> does this. When it finds a problem, it raises an error like this one:</p>
+<pre><code>ValueError: users.csv: missing columns ['email'], unexpected columns ['username', 'country', 'signed_up_on']
+</code></pre>
+<h2>? parameters</h2>
+<p>A <code>?</code> in a query is a <strong>parameter</strong>. You pass the value separately, in a list, and DuckDB puts it in safely:</p>
+<pre><code class="language-python">con.execute(&quot;select * from read_csv(?, delim = ?, header = true)&quot;, [&quot;source/city_sheet.csv&quot;, &quot;;&quot;])
+</code></pre>
+<p>A quote inside a value cannot break the query.</p>
+<p>A table name cannot be a parameter. <code>select * from ?</code> fails:</p>
+<pre><code>Parser Error: syntax error at or near &quot;?&quot;
+</code></pre>
+<p>DuckDB has to know which table you mean when it reads the query. So the table name goes into the string with an f-string: <code>f"select count(*) from raw.{table}"</code>. Do this only with names that come from your own code, never with text a user typed.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Leaving out <code>all_varchar = true</code>.</strong> The load works, but the types are guesses.</li>
+<li><strong>Wrong delimiter.</strong> <code>city_sheet.csv</code> separates values with <code>;</code>, not <code>,</code>.</li>
+<li><strong>Cleaning during the load.</strong> Fix <code>Hanio</code> later, in SQL. Raw stays as it arrived.</li>
+<li><strong>Using the row from <code>fetchone()</code> as a number.</strong> It is a tuple. Take <code>[0]</code>.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

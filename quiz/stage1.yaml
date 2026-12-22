@@ -1,0 +1,113 @@
+topic: stage1
+questions:
+  - id: stage1_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`listings.csv` says `104.00`. You load it with `all_varchar = true`. What does `raw.listings` hold?"
+    options:
+      a: "The number 104.0, stored as a double, not text"
+      b: "The number 104, rounded to a whole one"
+      c: "The text `104.00`, as written in the file"
+      d: "`NULL`, until you cast it to a number"
+    answer: c
+    explanation: |
+      `all_varchar = true` keeps every column as text, so nothing is rewritten. Without it DuckDB guesses `DOUBLE` and shows `104.0`.
+    related_item: load_files
+
+  - id: stage1_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You run `select try_cast('12,5' as decimal(4, 1))`. What do you get?"
+    options:
+      a: "`NULL`, and no error message at all"
+      b: "`12.5`, with the comma read as a dot"
+      c: "`125.0`, with the comma left out"
+      d: "A conversion error that stops the query"
+    answer: a
+    explanation: |
+      `try_cast` returns `NULL` when it cannot convert, so the value is lost without a message. Plain `cast` stops with a conversion error.
+    related_item: raw_layer
+
+  - id: stage1_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "An asks how old the data in `raw.users` is. What tells her?"
+    options:
+      a: "The `signed_up_on` column of the newest user"
+      b: "The `_loaded_at` column, set at load time"
+      c: "The row count of the `raw.users` table"
+      d: "The date in the header line of `users.csv`"
+    answer: b
+    explanation: |
+      The pipeline adds `_loaded_at` with `current_timestamp`. `signed_up_on` comes from the file and says when a user signed up, not when you loaded.
+    related_item: load_files
+
+  - id: stage1_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What happens when you run `con.execute(\"select * from ?\", [\"raw.users\"])`?"
+    options:
+      a: "It returns every row of `raw.users`"
+      b: "It returns one row with the text `raw.users`"
+      c: "It returns an empty result, with no error"
+      d: "It fails with a syntax error at the `?`"
+    answer: d
+    explanation: |
+      A `?` can stand for a value, not for a table name. Put a table name from your own code into the string with an f-string, and pass values as `?`.
+    related_item: load_files
+
+  - id: stage1_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Someone renames `commission_pct` in the city sheet. Why check the header before loading?"
+    options:
+      a: "The load stops at once and names the column"
+      b: "DuckDB cannot load a renamed column at all"
+      c: "The check renames the column back for you"
+      d: "The check makes every later load run much faster"
+    answer: a
+    explanation: |
+      Without the check the load succeeds, and the problem shows up later, far from its cause. With it, you get an error right away with the column name.
+    related_item: check_columns
+
+  - id: stage1_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In one transaction, `listings` and `users` load, then the city sheet fails and you run `rollback`. What is in the tables?"
+    options:
+      a: "New listings and users, and the old sheet"
+      b: "All three tables are now empty"
+      c: "All three as they were before `begin`"
+      d: "All three tables are deleted"
+    answer: c
+    explanation: |
+      `rollback` undoes every change since `begin`, including `create or replace table`.
+    related_item: load_snapshots
+
+  - id: stage1_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "`listings.csv` is a snapshot of 120 listings. Your load appends the rows instead of replacing the table. You run it twice on an empty table. How many rows are there?"
+    options:
+      a: "120"
+      b: "240"
+      c: "121"
+      d: "1200"
+    answer: b
+    explanation: |
+      Each append adds all 120 rows again. `create or replace table` gives 120 however often you run it.
+    related_item: safe_reloads
+
+  - id: stage1_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`users.csv` arrives with a header and no rows. Why does `load_snapshots` raise an error?"
+    options:
+      a: "DuckDB cannot read a file that has no rows"
+      b: "The column check fails on a file with no rows"
+      c: "A table with no rows cannot be rolled back"
+      d: "Zero rows means the file is broken, not real"
+    answer: d
+    explanation: |
+      The header passes the column check and DuckDB loads 0 rows without complaint. You count the rows yourself, raise, and the rollback keeps the old users.
+    related_item: load_snapshots
