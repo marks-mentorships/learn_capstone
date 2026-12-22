@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The dbt you need for this project</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>The dbt you need for this project</h1>
+<p>Your raw tables hold text, exactly as it arrived. An wants numbers and dates. Tuan uses <strong>dbt</strong>, a tool that builds tables and views in your warehouse from <code>select</code> statements.</p>
+<p>This page teaches only what this project needs.</p>
+<h2>A model is a select in a file</h2>
+<p>A <strong>model</strong> is one <code>.sql</code> file that holds one <code>select</code>. You never write <code>create table</code>. dbt wraps your <code>select</code> in <code>create view</code> or <code>create table</code> and runs it.</p>
+<p>The file name is the model name. <code>stg_users.sql</code> builds <code>analytics.stg_users</code>.</p>
+<h2>The files</h2>
+<p>The dbt project is in <code>stack/transform</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dbt_project.yml</code></td>
+<td>The project name, the profile to use, and view or table per folder</td>
+</tr>
+<tr>
+<td><code>profiles.yml</code></td>
+<td>Which database dbt connects to</td>
+</tr>
+<tr>
+<td><code>models/</code></td>
+<td>The models, and <code>.yml</code> files that describe them</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Queries that look for bad rows</td>
+</tr>
+</tbody>
+</table>
+<h2>Run dbt from stack/transform</h2>
+<p>dbt looks for <code>dbt_project.yml</code> in the folder you are in. So move there first:</p>
+<pre><code class="language-bash">cd ~/learn_capstone/stack/transform
+</code></pre>
+<p>Every <code>dbt</code> command in this course runs from that folder.</p>
+<h2>source() and ref()</h2>
+<p>A model never writes a table name by hand. It uses one of two functions:</p>
+<ul>
+<li><code>{{ source('raw', 'users') }}</code> reads a <strong>source</strong>: a table that dbt did not build. Your pipeline built the raw tables.</li>
+<li><code>{{ ref('stg_users') }}</code> reads another model.</li>
+</ul>
+<p>dbt reads these calls and knows what must be built first. You never list the order yourself.</p>
+<p><img alt="The dbt graph of this project: four raw sources feed four staging views, which feed four star tables and then mart_daily_revenue. The path from bookings to stg_bookings to fct_bookings to the mart is highlighted." src="../../images/stage3/dbt_minimum/01_project_graph.png" /></p>
+<h2>Views and tables</h2>
+<p><code>dbt_project.yml</code> sets this once per folder:</p>
+<ul>
+<li>Models in <code>staging/</code> become <strong>views</strong>. A view stores only the query. It reads the raw table every time you read it.</li>
+<li>Models in <code>marts/</code> become <strong>tables</strong>. A table stores the result rows.</li>
+</ul>
+<h2>The commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>uv run dbt debug</code></td>
+<td>Checks the profile and the connection</td>
+</tr>
+<tr>
+<td><code>uv run dbt ls</code></td>
+<td>Lists what is in the project. Builds nothing</td>
+</tr>
+<tr>
+<td><code>uv run dbt run</code></td>
+<td>Builds models</td>
+</tr>
+<tr>
+<td><code>uv run dbt test</code></td>
+<td>Runs the data tests</td>
+</tr>
+<tr>
+<td><code>uv run dbt build</code></td>
+<td>Builds and tests, in graph order</td>
+</tr>
+</tbody>
+</table>
+<h2>Select what you build</h2>
+<p><code>--select stg_users</code> means this one model. <code>--select +stg_bookings</code> means the model <strong>and everything before it</strong> in the graph:</p>
+<pre><code class="language-bash">uv run dbt ls --select +stg_bookings
+</code></pre>
+<p>The last lines of the output:</p>
+<pre><code>homestay.staging.stg_bookings
+source:homestay.raw.bookings
+</code></pre>
+<p>Until you finish the last model, <strong>always use <code>--select</code></strong>. Without it, dbt also builds the models you have not written yet.</p>
+<h2>Worked example: stg_users</h2>
+<p><code>models/staging/stg_users.sql</code> is given:</p>
+<pre><code class="language-sql">-- Given: the worked example from the staging lesson. One row per user.
+select
+    cast(user_id as integer) as user_id,
+    username,
+    country,
+    cast(signed_up_on as date) as signed_up_on
+from {{ source('raw', 'users') }}
+</code></pre>
+<p>This does not run yet. The next two exercises set up the profile and the sources. After them, this command works:</p>
+<pre><code class="language-bash">uv run dbt build --select stg_users
+</code></pre>
+<p>The end of the output (your times differ):</p>
+<pre><code>13:13:22  1 of 1 START sql view model analytics.stg_users ................................ [RUN]
+13:13:22  1 of 1 OK created sql view model analytics.stg_users ........................... [OK in 0.08s]
+13:13:22  
+13:13:22  Finished running 1 view model in 0 hours 0 minutes and 0.26 seconds (0.26s).
+13:13:22  
+13:13:22  Completed successfully
+13:13:22  
+13:13:22  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+</code></pre>
+<p>dbt saves the SQL it really ran. Look at it:</p>
+<pre><code class="language-bash">cat target/run/homestay/models/staging/stg_users.sql
+</code></pre>
+<pre><code class="language-sql">  create view &quot;homestay&quot;.&quot;analytics&quot;.&quot;stg_users__dbt_tmp&quot; as (
+    -- Given: the worked example from the staging lesson. One row per user.
+select
+    cast(user_id as integer) as user_id,
+    username,
+    country,
+    cast(signed_up_on as date) as signed_up_on
+from &quot;homestay&quot;.&quot;raw&quot;.&quot;users&quot;
+  );
+</code></pre>
+<ul>
+<li>dbt added the <code>create view</code>. You wrote only the <code>select</code>.</li>
+<li><code>source('raw', 'users')</code> became <code>"homestay"."raw"."users"</code>.</li>
+<li>The name ends in <code>__dbt_tmp</code> because dbt creates the view under a temporary name first. Then it renames it to <code>stg_users</code>.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Running dbt from <code>stack/</code>.</strong> dbt cannot find <code>dbt_project.yml</code>. Run <code>cd transform</code> first.</li>
+<li><strong>Trusting <code>All checks passed!</code> alone.</strong> <code>dbt debug</code> also passes with a database in memory, which is empty. Read the <code>path:</code> line too.</li>
+<li><strong>Writing <code>raw.users</code> in a model.</strong> It may run, but dbt no longer knows the order. Use <code>source()</code>.</li>
+<li><strong>Keeping another program open on the warehouse.</strong> A DuckDB file has one writer or many readers. Close it before you build.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>

@@ -1,0 +1,113 @@
+topic: stage3
+questions:
+  - id: stage3_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A model reads another model, `stg_users`. What should it write after `from`?"
+    options:
+      a: "`{{ ref('stg_users') }}`"
+      b: "`{{ source('raw', 'stg_users') }}`"
+      c: "`analytics.stg_users`"
+      d: "`'models/staging/stg_users.sql'`"
+    answer: a
+    explanation: |
+      `ref()` reads a model that dbt builds, so dbt knows to build it first. `source()` is for tables dbt did not build. A hand-written table name hides the order from dbt.
+    related_item: dbt_minimum
+
+  - id: stage3_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `dbt build --select +stg_bookings` work on that `--select stg_bookings` does not?"
+    options:
+      a: "Every model that reads `stg_bookings`"
+      b: "Everything `stg_bookings` is built from"
+      c: "All other models in the `staging` folder"
+      d: "Every model in the whole project"
+    answer: b
+    explanation: |
+      A `+` before the name adds everything upstream, here the source `raw.bookings`. Models that read `stg_bookings` come after it, and need a `+` after the name.
+    related_item: dbt_minimum
+
+  - id: stage3_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Your pipeline adds a row to `raw.users`. You do not run dbt again. What does the view `analytics.stg_users` show?"
+    options:
+      a: "The old rows, until the next `dbt run`"
+      b: "Nothing, until dbt builds it again"
+      c: "The new row too, because it reads raw"
+      d: "An error that the view is out of date"
+    answer: c
+    explanation: |
+      A view stores only the query and runs it each time you read it. A table stores the result rows, so it changes only when dbt builds it again.
+    related_item: dbt_minimum
+
+  - id: stage3_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You cast every amount to `double` and add up a whole quarter of paid bookings. What can you get?"
+    options:
+      a: "An error from DuckDB about lost cents"
+      b: "A sum rounded down to whole dollars"
+      c: "The same digits as with `decimal`, always"
+      d: "A total that is off by a tiny fraction"
+    answer: d
+    explanation: |
+      A `double` cannot store most cents exactly. The whole quarter adds up to 1200000.0000000324 instead of 1200000.00, with no error.
+    related_item: stg_bookings
+
+  - id: stage3_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A booking was made at `2020-01-04T23:00:00Z`. The session time zone is Hanoi. Which date do you get after a cast to `timestamptz` and then to `date`?"
+    options:
+      a: "5 January, the date in Hanoi"
+      b: "4 January, the date in UTC"
+      c: "No date, the cast fails on the `Z`"
+      d: "3 January, seven hours earlier"
+    answer: a
+    explanation: |
+      `timestamptz` shows the moment in the session's zone. 23:00 UTC is 06:00 the next day in Hanoi. `timestamp` keeps 4 January.
+    related_item: stg_bookings
+
+  - id: stage3_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You run `select distinct` on the raw city sheet first, and fix `Hanio` and `12,5` in a later step. What happens to Hanoi?"
+    options:
+      a: "It disappears from the result"
+      b: "It ends up in the result twice"
+      c: "It ends up once, as you wanted"
+      d: "The fix step stops with an error"
+    answer: b
+    explanation: |
+      Before the fix, `Hanio` with `12,5` differs from `Hanoi` with `12.5`, so `distinct` keeps both. After the fix they look the same, but nothing removes the copy.
+    related_item: stg_cities
+
+  - id: stage3_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which of these does not belong in a staging model?"
+    options:
+      a: "Casting a text date to `date`"
+      b: "Removing spaces around a city name"
+      c: "Keeping only the paid bookings"
+      d: "Leaving out the `_loaded_at` column"
+    answer: c
+    explanation: |
+      Which bookings count is a business rule, and it belongs in a later model. Staging names, types and cleans, and keeps every booking.
+    related_item: stg_bookings
+
+  - id: stage3_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`HOMESTAY_DB` is not set. What does `env_var('HOMESTAY_DB', '../warehouse/homestay.duckdb')` return?"
+    options:
+      a: "An empty text, so dbt uses memory"
+      b: "The text `HOMESTAY_DB` itself"
+      c: "Nothing, and dbt stops with an error"
+      d: "The path given as the second value"
+    answer: d
+    explanation: |
+      The second value of `env_var` is the default. dbt uses it when the variable is not set.
+    related_item: dbt_profile

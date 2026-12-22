@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>What a staging model does</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>What a staging model does</h1>
+<p>A <strong>staging model</strong> is a view over one raw table. It gives every column a good name, a real type and clean values. Later models read staging, never raw.</p>
+<h2>Name, type, clean, nothing else</h2>
+<p>There is one staging model per raw table: <code>stg_listings</code>, <code>stg_users</code>, <code>stg_cities</code>, <code>stg_bookings</code>.</p>
+<p>A staging model does three things:</p>
+<ul>
+<li>names the columns,</li>
+<li>casts them to real types,</li>
+<li>cleans values that are wrong on the page, such as a typo.</li>
+</ul>
+<p>It selects the columns one by one. It leaves out <code>_loaded_at</code>, which only your pipeline needs.</p>
+<h2>No joins and no business rules</h2>
+<p>Do not join tables here. Do not filter to paid bookings. Do not work out revenue.</p>
+<p>Those are decisions about the business, and Stage 4 makes them. If staging keeps every booking, any later model can still use it.</p>
+<h2>Money is decimal</h2>
+<p>A <code>double</code> stores a number in binary. Most cents have no exact binary form, so sums drift.</p>
+<p>Here are the paid amounts of the whole quarter, added up both ways. You have this many rows only after you load every day, in Stage 6.</p>
+<table>
+<thead>
+<tr>
+<th>Sum of paid amounts, whole quarter</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cast(amount as double)</code></td>
+<td>1200000.0000000324</td>
+</tr>
+<tr>
+<td><code>cast(amount as decimal(12, 2))</code></td>
+<td>1200000.00</td>
+</tr>
+</tbody>
+</table>
+<p>This is the trap of this stage. No error appears. A test that asks for exactly 1,200,000 fails, and nobody knows why. Use <code>decimal(12, 2)</code>.</p>
+<h2>Time is UTC</h2>
+<p>The times in <code>raw.bookings</code> look like <code>2020-01-04T23:03:49Z</code>. The <code>Z</code> means <strong>UTC</strong>, the reference time zone.</p>
+<p>DuckDB has two types:</p>
+<ul>
+<li><code>timestamp</code> keeps the UTC time as written.</li>
+<li><code>timestamptz</code> stores the same moment, but shows it in the time zone of the session. Hanoi is 7 hours ahead.</li>
+</ul>
+<p>Save this as <code>/tmp/tz.py</code>:</p>
+<pre><code class="language-python">import duckdb
+
+con = duckdb.connect()
+con.sql(&quot;set timezone = 'Asia/Ho_Chi_Minh'&quot;)
+con.sql(&quot;&quot;&quot;
+select
+    cast(cast('2020-01-04T23:03:49Z' as timestamp) as date) as as_timestamp,
+    cast(cast('2020-01-04T23:03:49Z' as timestamptz) as date) as as_timestamptz
+&quot;&quot;&quot;).show()
+</code></pre>
+<p>Run it from <code>stack/</code>:</p>
+<pre><code class="language-bash">uv run python /tmp/tz.py
+</code></pre>
+<pre><code>┌──────────────┬────────────────┐
+│ as_timestamp │ as_timestamptz │
+│     date     │      date      │
+├──────────────┼────────────────┤
+│ 2020-01-04   │ 2020-01-05     │
+└──────────────┴────────────────┘
+</code></pre>
+<p>One booking, two days. With <code>timestamptz</code>, a booking made late in the evening UTC counts on the next day on a computer in Hanoi. An&rsquo;s daily numbers would depend on whose laptop ran the build. Use <code>timestamp</code>.</p>
+<h2>Sheets kept by hand</h2>
+<p>Bao&rsquo;s sales team types the city sheet. <code>raw.city_sheet</code> has six rows:</p>
+<pre><code>┌─────────┬─────────┬────────────────┐
+│  city   │ region  │ commission_pct │
+│ varchar │ varchar │    varchar     │
+├─────────┼─────────┼────────────────┤
+│ Hanoi   │ North   │ 12.5           │
+│ Hanio   │ North   │ 12,5           │
+│ Hanoi   │ North   │ 12.5           │
+│ Da Nang │ Central │ 10             │
+│ Hoi An  │ Central │ 9,5            │
+│  Saigon │ South   │ 11             │
+└─────────┴─────────┴────────────────┘
+</code></pre>
+<p>Four tools fix it:</p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Space before <code>Saigon</code></td>
+<td><code>trim(city)</code></td>
+</tr>
+<tr>
+<td>Typo <code>Hanio</code></td>
+<td><code>case ... when 'Hanio' then 'Hanoi' ...</code></td>
+</tr>
+<tr>
+<td>Decimal comma <code>12,5</code></td>
+<td><code>replace(commission_pct, ',', '.')</code></td>
+</tr>
+<tr>
+<td>The same city twice</td>
+<td><code>select distinct</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Clean first, then distinct</h2>
+<p><code>distinct</code> removes rows that are equal in every selected column. <code>Hanio</code> with <code>12,5</code> is not equal to <code>Hanoi</code> with <code>12.5</code>. They become equal only after the fix.</p>
+<p>So the <code>select distinct</code> must compare the <strong>fixed</strong> values. If Hanoi stays twice, every Hanoi listing matches two rows in a join, and Hanoi revenue counts twice. There is no error message.</p>
+<p><img alt="Six rows of raw.city_sheet on the left and four rows of stg_cities on the right. The three highlighted rows, Hanoi, Hanio and Hanoi, merge into one Hanoi row." src="../../images/stage3/staging_rules/01_six_to_four.png" /></p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong><code>select *</code>.</strong> It keeps the text types and <code>_loaded_at</code>.</li>
+<li><strong><code>double</code> for money.</strong> Sums drift.</li>
+<li><strong><code>timestamptz</code> for UTC times.</strong> Late bookings move to the next day.</li>
+<li><strong><code>distinct</code> on the raw values.</strong> The typo row survives.</li>
+<li><strong>Filtering to paid bookings.</strong> That belongs in a later model.</li>
+</ul>
+<p>Press <code>n</code> and do the exercise.</p>
+</body>
+</html>
