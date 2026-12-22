@@ -1,7 +1,7 @@
 // size: 2000x1000
 // out: images/stage5/data_tests/01_gate.png
 // Reader gets: a bad row stops at the tests after the star, so the mart keeps yesterday's numbers.
-highlight(1185,215,180,565);                       // the gate
+highlight(1155,215,240,565);                       // the gate
 const box=(x,title,rows)=>{rect(x,360,270,240); text(title,x+135,425,48); rows.forEach((r,i)=>text(r,x+135,490+i*50,36,'middle',GREY));};
 box(70,'raw',['as it','arrived']);
 box(455,'staging',['clean','typed']);

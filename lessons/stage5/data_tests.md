@@ -38,9 +38,9 @@ Look at `where booking_id is not null`. `unique` skips empty values, so a bookin
 
 `relationships` and `accepted_values` also let an empty value pass. That is why `fct_bookings.listing_id` gets `not_null` too.
 
-## dbt build tests each model before it goes on
+## dbt build tests a model before it builds on it
 
-`dbt build` runs a model, then that model's tests, then the next model. If a test fails, dbt **skips** every model that depends on the tested one.
+`dbt build` runs a model's tests before it builds anything that depends on that model. Models that do not depend on it may be built first. If a test fails, dbt **skips** every model that depends on the tested one.
 
 `dbt run` builds the models and runs **no tests at all**.
 
@@ -124,6 +124,6 @@ Use `dbt build` when people will read the result.
 - Writing `values:` straight under `accepted_values:`. It goes under `arguments:`.
 - Reading `FAIL 1` as "one bad booking". It is one row from the test query.
 
-The dbt course has more on tests. This project needs only these four.
+This project needs only these four tests.
 
 Press `n` and do the exercise.
