@@ -13,5 +13,5 @@ rect(560,930,880,100); text('44   pending   4 Jan 10:03',1000,995,44);
 text('the old version arrives again',1000,1090,44,'middle',GREY);
 arrow([[1445,975],[1620,930],[1660,840]]);
 line(1575,890,1655,960,{strokeWidth:6}); line(1655,890,1575,960,{strokeWidth:6});
-text('older, so ignored',1690,1000,44,'middle');
+text('older, so ignored',1690,1035,44,'middle');
 signature();

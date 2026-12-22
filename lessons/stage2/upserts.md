@@ -23,6 +23,8 @@ An **upsert** inserts a row when its key is new, and updates the row when the ke
 
 ![raw.bookings before and after loading 5 January. Booking 44 changes from pending to paid and new bookings appear. The old pending version arriving again is crossed out, because it is older.](../../images/stage2/upserts/01_upsert.png)
 
+The picture starts from an empty table and loads only these two days. 4 January gives 17 rows. 5 January sends 23 bookings: 3 are already in the table and 20 are new to it.
+
 ## on conflict, line by line
 
 ```sql
@@ -94,7 +96,7 @@ The older row changed nothing. The newer row replaced the status.
 
 ## Safe to repeat
 
-A load is **idempotent** when running it twice leaves the same data as running it once. With the upsert and the guard, you can run any day again. After the first week is loaded, loading 4 January again adds no rows and keeps booking 44 paid.
+A load is **idempotent** when running it twice leaves the same data as running it once. With the upsert and the guard, you can run any day again. After the first week is loaded, loading 4 January again adds no rows and keeps booking 44 paid. Only `_loaded_at` can move, because it records when the row was last written.
 
 The command still prints `17 bookings changed`. That number is how many bookings the API sent for that day, not how many rows got a new value.
 

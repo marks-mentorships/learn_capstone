@@ -51,6 +51,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <h2>Upsert: insert or update by key</h2>
 <p>An <strong>upsert</strong> inserts a row when its key is new, and updates the row when the key exists. The key here is <code>booking_id</code>.</p>
 <p><img alt="raw.bookings before and after loading 5 January. Booking 44 changes from pending to paid and new bookings appear. The old pending version arriving again is crossed out, because it is older." src="../../images/stage2/upserts/01_upsert.png" /></p>
+<p>The picture starts from an empty table and loads only these two days. 4 January gives 17 rows. 5 January sends 23 bookings: 3 are already in the table and 20 are new to it.</p>
 <h2>on conflict, line by line</h2>
 <pre><code class="language-sql">insert into b values (?, ?, ?)
 on conflict (booking_id) do update set
@@ -105,7 +106,7 @@ newer row:   [(44, 'refunded', '2020-01-06')]
 </code></pre>
 <p>The older row changed nothing. The newer row replaced the status.</p>
 <h2>Safe to repeat</h2>
-<p>A load is <strong>idempotent</strong> when running it twice leaves the same data as running it once. With the upsert and the guard, you can run any day again. After the first week is loaded, loading 4 January again adds no rows and keeps booking 44 paid.</p>
+<p>A load is <strong>idempotent</strong> when running it twice leaves the same data as running it once. With the upsert and the guard, you can run any day again. After the first week is loaded, loading 4 January again adds no rows and keeps booking 44 paid. Only <code>_loaded_at</code> can move, because it records when the row was last written.</p>
 <p>The command still prints <code>17 bookings changed</code>. That number is how many bookings the API sent for that day, not how many rows got a new value.</p>
 <p>The <a href="https://github.com/marks-mentorships/learn_ingestion">ingestion course</a> shows dlt, a tool that does this work for you.</p>
 <h2>Fetch first, then open the warehouse</h2>
