@@ -116,7 +116,7 @@ Four checks test the learner's tests: `star_tests` and `revenue_matches_raw` bre
 
 ## Engine
 
-The course runs on `learn_engine`, pinned to the tag `v0.1.1` in `pyproject.toml`. To use a newer tag, change it there, run `uv lock` and run the walk.
+The course runs on `learn_engine`, pinned to the tag `v0.1.2` in `pyproject.toml`. To use a newer tag, change it there, run `uv lock` and run the walk.
 
 - Do not copy the engine template's `tests/test_engine_smoke.py`: it expects exercises under `exercises/`. `tests/test_course_walk.py` replaces it.
 - `reset` and `x` copy `originals/` back. They do not delete `stack/warehouse/`. The learner can delete that folder by hand; every command creates it again.

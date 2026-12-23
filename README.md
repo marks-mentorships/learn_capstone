@@ -62,7 +62,7 @@ The course runs in one terminal tab. You work in a second one, in `~/learn_capst
 | `r` | Reset progress: start again at the first item. Your files stay as they are |
 | `q` | Quit |
 
-`uv run capstone-learn list` shows every item with its number. `uv run capstone-learn --go 16` opens the course at item 16. `uv run capstone-learn quiz` asks the questions of all stages, from Stage 0 on; `q` stops it. To take the quiz of one stage again, use `--go` with the number of the last item of that stage and press `n`. `--go` changes where the course continues, so go back to your own item afterwards. `uv run capstone-learn doctor` checks that your computer has what the course needs.
+`uv run capstone-learn list` shows every item with its number. `uv run capstone-learn --go 16` opens the course at item 16. `uv run capstone-learn quiz` asks the questions of all stages, from Stage 0 on; `q` stops it. To take the quiz of one stage again, run `uv run capstone-learn quiz --stage 2`, with the number from the stage's title (the first stage is 0). `--go` changes where the course continues, so go back to your own item afterwards. `uv run capstone-learn doctor` checks that your computer has what the course needs.
 
 ## Stages
 
