@@ -1,3 +1,7 @@
+@AGENTS.md
+
+Everything below is the authoring guide: it applies only when a maintainer asks you to change the course itself, not when you help a learner.
+
 # learn_capstone: authoring guide
 
 An interactive, rustlings-style CLI course (`capstone-learn`): one guided project that builds a small analytics stack for a homestay-booking company. It runs on **Mac** (zsh) and on **Windows through WSL** (Ubuntu, bash). It is the last course of the path. Learners have used the terminal, Git, SQL and Python. Each tool is taught here only as far as this project needs it; link to its course for more.

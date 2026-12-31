@@ -64,6 +64,21 @@ The course runs in one terminal tab. You work in a second one, in `~/learn_capst
 
 `uv run capstone-learn list` shows every item with its number. `uv run capstone-learn --go 16` opens the course at item 16. `uv run capstone-learn quiz` asks the questions of all stages, from Stage 0 on; `q` stops it. To take the quiz of one stage again, run `uv run capstone-learn quiz --stage 2`, with the number from the stage's title (the first stage is 0). `--go` changes where the course continues, so go back to your own item afterwards. `uv run capstone-learn doctor` checks that your computer has what the course needs.
 
+## Study with an AI tutor
+
+If you use an AI coding agent (Claude Code, Codex, Copilot, Cursor or Gemini CLI), the course has a tutor for it. Open the agent in the course folder and type:
+
+```
+tutor me
+```
+
+- The tutor is your reviewer. It asks a few questions about what you have built, one at a time, and again after each checkpoint.
+- Say `I'm stuck` when an exercise does not pass. The tutor checks your file with the course's own check and helps you find the mistake. It does not hand you the solution.
+- Say `resume` next time. The tutor keeps your skill map in `tutor-state.md`, a private file that git ignores.
+- Say `just tell me` if you want the answer to one question anyway.
+
+You do not need an agent for the course. Everything works without one.
+
 ## Stages
 
 20 lessons and 40 exercises, with a quiz after every stage.

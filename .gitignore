@@ -17,3 +17,4 @@ stack/transform/logs/
 stack/logs/
 # no trailing slash: it may be a symlink
 node_modules
+tutor-state.md
